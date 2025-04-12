@@ -109,6 +109,107 @@ void isrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
     if (n2 != -1) I[n2] -= Ieq;
 }
 
+/*
+ * Voltage‐Controlled Voltage Source (VCVS):
+ *    v(n1)-v(n2) = gain * (v(np)-v(nn))
+ * adds one extra current‐unknown at index ni.
+ */
+void vcvs_stamp(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
+    Vcvs *s = &c->u.vcvs;
+    int n1   = s->n1,
+        n2   = s->n2,
+        np   = s->np,
+        nn   = s->nn,
+        ni   = s->ni;
+    float mu = s->A;
+
+    /* KCL at n1: +i_ni */
+    if (n1) Gm[n1][ni] +=  1.0f;
+    /* KCL at n2: –i_ni */
+    if (n2) Gm[n2][ni] += -1.0f;
+
+    /* KVL‐like row (the extra eqn):
+     *   v(n1) - v(n2) - mu*(v(np)-v(nn)) = 0
+     */
+    /* v(n1) coeff */
+    if (n1) Gm[ni][n1] +=  1.0f;
+    /* v(n2) coeff */
+    if (n2) Gm[ni][n2] += -1.0f;
+    /* v(np) coeff */
+    if (np) Gm[ni][np] += -mu;
+    /* v(nn) coeff */
+    if (nn) Gm[ni][nn] +=  mu;
+
+    /* no direct RHS contribution for a pure dependent source */
+}
+
+/*
+ * Voltage‐Controlled Current Source (VCCS):
+ *    i = gm * (v(np)-v(nn))
+ * injects between n1 → n2.
+ */
+void vccs_stamp(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
+    Vccs *s = &c->u.vccs;
+    int   n1 = s->n1,
+          n2 = s->n2,
+          np = s->np,
+          nn = s->nn;
+    float gm = s->A;
+
+    /* Current injection: +i at n1, -i at n2, with
+     * i = gm*(v(np)-v(nn))
+     * so we add into Gm (since i depends on node voltages)
+     */
+    if (n1 && np) Gm[n1][np] +=  -gm;
+    if (n1 && nn) Gm[n1][nn] += gm;
+    if (n2 && np) Gm[n2][np] += gm;
+    if (n2 && nn) Gm[n2][nn] +=  -gm;
+}
+
+/*
+ * Current‐Controlled Voltage Source (CCVS):
+ *    v(n1)-v(n2) = gain * I_ctrl
+ * adds one extra current‐unknown at index ni.
+ */
+void ccvs_stamp(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
+    Ccvs *s = &c->u.ccvs;
+    int   n1    = s->n1,
+          n2    = s->n2,
+          ic    = s->n2,   /* index of controlling current */
+          ni    = s->ni;   /* index of this source’s current */
+    float gain  = s->A;
+
+    /* KCL at n1: +i_ni */
+    if (n1) Gm[n1][ni] +=  1.0f;
+    /* KCL at n2: –i_ni */
+    if (n2) Gm[n2][ni] += -1.0f;
+
+    /* KVL‐like row:
+     *   v(n1) - v(n2) - gain*I_ctrl = 0
+     */
+    if (n1) Gm[ni][n1] +=  1.0f;
+    if (n2) Gm[ni][n2] += -1.0f;
+    /* dependence on the controlling current */
+    Gm[ni][ic]      += -gain;
+}
+
+/*
+ * Current‐Controlled Current Source (CCCS):
+ *    i = gain * I_ctrl
+ * injects between n1 → n2.
+ */
+void cccs_stamp(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
+    Cccs *s = &c->u.cccs;
+    int   n1   = s->n1,
+          n2   = s->n2,
+          ic   = s->n2;    /* index of controlling current */
+    float gain = s->A;
+
+    /* injection: +gain*I_ctrl at n1, -gain*I_ctrl at n2 */
+    Gm[n1][ic] +=  gain;
+    Gm[n2][ic] += -gain;
+}
+
 void print_matrix(float m[][MAT_SIZE], float I[MAT_SIZE], int n) {
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++)
@@ -217,6 +318,38 @@ void add_isrc(int n1,int n2, float (*curr)(float)) {
     c->stamp_nl  = NULL;
     c->update    = NULL;
     c->u.isrc     = (ISrc){n1,n2, curr};
+}
+void add_vcvs(int n1,int n2, int np, int nn, int ni, float A) {
+    Component *c = &comps[ncomps++];
+    c->type      = VCVS_T;
+    c->stamp_lin = vcvs_stamp;
+    c->stamp_nl  = NULL;
+    c->update    = NULL;
+    c->u.vcvs    = (Vcvs){n1,n2, np, nn, ni, A};
+}
+void add_vccs(int n1,int n2, int np, int nn, float A) {
+    Component *c = &comps[ncomps++];
+    c->type      = VCCS_T;
+    c->stamp_lin = vccs_stamp;
+    c->stamp_nl  = NULL;
+    c->update    = NULL;
+    c->u.vccs     = (Vccs){n1,n2, np, nn, A};
+}
+void add_ccvs(int n1,int n2, int np, int nn, int ni, float A) {
+    Component *c = &comps[ncomps++];
+    c->type      = CCVS_T;
+    c->stamp_lin = ccvs_stamp;
+    c->stamp_nl  = NULL;
+    c->update    = NULL;
+    c->u.ccvs     = (Ccvs){n1,n2, np, nn, ni, A};
+}
+void add_cccs(int n1,int n2, int np, int nn, float A) {
+    Component *c = &comps[ncomps++];
+    c->type      = CCCS_T;
+    c->stamp_lin = cccs_stamp;
+    c->stamp_nl  = NULL;
+    c->update    = NULL;
+    c->u.cccs     = (Cccs){n1,n2, np, nn, A};
 }
 void add_res(int n1,int n2, float R) {
     Component *c = &comps[ncomps++];
@@ -342,12 +475,25 @@ void print_components(void) {
     }
 }
 
-// — Example step function —
+// — Example input functions —
 float step5(float t) { return t >= 1e-4f ? 5.0f : 0.0f; }
-float uni5(float t) { return 0.1f; }
+float dc5(float t) { return 5.0f; }
 float sin5(float t) { return 5.0f * sinf(2.0f * M_PI * 1000.0f * t); }
+// two‑tone source: 100 Hz + 10 kHz, 1 V each
+float two_tone(float t) {
+    return sinf(2.0f * M_PI * 500.0f * t)
+         + sinf(2.0f * M_PI * 1500.0f * t);
+}
 
 int main(void) {
+    // open the CSV file
+    FILE *fp = fopen("results.csv", "w");
+    if (!fp) {
+        perror("fopen");
+        return 1;
+    }
+    // write a header line
+    fprintf(fp, "time,vin,vout\n");
     // node indices: -1=GND, 0,1,2...
     /*
     add_vsrc(0, -1, 2, step5);
@@ -365,22 +511,78 @@ int main(void) {
     */
 
     /* simple diode-cap tester*/
+    /*
     add_vsrc(0, -1, 1, sin5);
     add_res(0, 2, 1.0f);
     add_diode(2, 3, 1e-15f, 0.025875f);
     add_cap(3, -1, 1e-6f, 5e-6f);
-    nnodes = 4;
-    print_components();
+    nnodes = 4;*/
+    
+    // diode voltage doubler
+    /*
+    add_vsrc(0, -1, 1, sin5);
+    add_res(0, 2, 1.0f);
+    add_cap(2, 3, 1e-6f, 5e-6f);
+    add_diode(-1, 3, 1e-15f, 0.025875f);
+    add_diode(3, 4, 1e-15f, 0.025875f);
+    add_cap(4, -1, 1e-6f, 5e-6f);
+    nnodes = 5; */
 
+    // vcvs tester (opamp)
+    /*
+    add_vsrc(1, -1, 0, dc5);
+    add_res(2, -1, 1000.0f);
+    add_res(2, 3, 1000.0f);
+    add_vcvs(3, -1, 1, 2, 4, 100.0f);
+    nnodes = 5;*/
+
+
+    // opamp integrator
+    /*add_vsrc(1, -1, 0, dc5);
+    add_res(2, 1, 1000.0f);
+    add_cap(2, 3, 1e-5f, 5e-6f);
+    add_vcvs(3, -1, -1, 2, 4, 1000000.0f);
+    nnodes = 5;
+    print_components();*/
+
+    // 4th order filter!
+    /*
+    // 1) Two‑tone voltage source between node 1 → ground(-1), extra I‑unknown = 0
+    add_vsrc(1, -1, 0, two_tone);  
+
+    // 2) Stage‑1 Sallen–Key (R1, C1, R2, C2)
+    add_res (1, 2, 10000.0f);        // R1 = 10 kΩ 
+    add_cap (3, -1, 15.915e-9f, 5e-6f);// C1 = 15.915 nF 
+    add_res (2, 3, 10000.0f);        // R2 = 10 kΩ 
+    add_cap (2, 4, 15.915e-9f, 5e-6f);// C2 = 15.915 nF 
+
+
+    add_vcvs(4, -1, 3, 4, 9, 1e6f);  // ideal op‑amp #1
+
+    // 3) Stage‑2 Sallen–Key (identical)
+    add_res (4, 5, 10000.0f);        // R1
+    add_cap (6, -1, 15.915e-9f, 5e-6f);// C1
+    add_res (5, 6, 10000.0f);        // R2
+    add_cap (5, 7, 15.915e-9f, 5e-6f);// C2
+
+    //    Non‑inverting gain block for stage‑2: Ra=10 kΩ, Rb≈5.858 kΩ
+    add_vcvs(7, -1, 6, 7, 8, 1e6f);  // ideal op‑amp #2:
+
+    // 4) total number of unknowns = highest node/index + 1
+    //    nodes 0–9, so:
+    nnodes = 10;
+    */
     memset(v, 0, sizeof v);
 
-    for (int n = 0; n < 200; n++) {
+    for (int n = 0; n < 5000; n++) {
         float t = n * 5e-6f;
         update_all(t);
-        if (n % 10 == 0) {
-            printf("t=%.6g  vin=%.6g  vc=%.6g \n",
-                   t,
-                   v[0], v[3]
+        if (n % 1 == 0) {
+            // write one line of CSV
+            fprintf(fp, "%.6g,%.6g,%.6g\n",
+                    t,
+                    v[1],   // vin at node 1
+                    v[7]    // vout at node 4
             );
         }
     }
