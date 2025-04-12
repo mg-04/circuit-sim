@@ -1,6 +1,7 @@
 #include "circuit.h"
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define MAT_SIZE     20    // maximum number of nodes
 #define MAX_COMPS    100   // maximum number of components
@@ -17,6 +18,7 @@ float v[MAT_SIZE], v_prev[MAT_SIZE];
 
 Component comps[MAX_COMPS];
 int       ncomps = 0;
+int       nnodes = 0;
 
 // — Zero out G and Ivec —
 void clear_system(void) {
@@ -80,6 +82,7 @@ void vsrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
     // adds a new "virtual" node (ni) to the circuit.
     VSrc *s = &c->u.vsrc;
     float E = s->voltage(t);
+    //printf("vsrc_stamp: E=%.6g\n", E);
     int   n1 = s->n1, n2 = s->n2, ni = s->ni;
 
     if (n1 != -1) {
@@ -138,7 +141,7 @@ void cap_update(Component *c) {
     float Ieq = -Gc * vc;
     p->i_prev = Ieq;
     p->v_prev = vc;
-    printf("cap_update: i_prev=%.6g  v_prev=%.6g Ieq=%.6g\n", p->i_prev, p->v_prev, Ieq);
+    //printf("cap_update: i_prev=%.6g  v_prev=%.6g Ieq=%.6g\n", p->i_prev, p->v_prev, Ieq);
 }
 
 // — Inductor companion stamp & update —
@@ -164,29 +167,37 @@ void ind_update(Component *c) {
     float Ieq = Gn * vl;
     p->i_prev = p->i_prev + Ieq;
     p->v_prev = vl;
-    printf("ind_update: i_prev=%.6g  v_prev=%.6g\n", p->i_prev, p->v_prev);
+    //printf("ind_update: i_prev=%.6g  v_prev=%.6g\n", p->i_prev, p->v_prev);
 }
 
-// — Diode (nonlinear) stamp & update —
+// — Diode (nonlinear) stamp & update companion model —
 void dio_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     Diode *d = &c->u.dio;
-    float Vd   = (d->n1!=-1? v_prev[d->n1]:0) - (d->n2!=-1? v_prev[d->n2]:0);
-    float ExpV = expf(Vd / d->Vt);
-    d->Gd      = (d->Is / d->Vt) * ExpV;
-    d->Ieq     = d->Is * (ExpV - 1.0f) - d->Gd * Vd;
+    // Compute new companion parameters
+    //float Vd   = (d->n1!=-1? v_prev[d->n1]:0) - (d->n2!=-1? v_prev[d->n2]:0);
+    float Vd = d->v_prev;
+    float ExpV = expf(Vd / d->Vt);  
+    float Geq_prev = d->Geq;
+    float Ieq_prev  = d->Ieq;
+    d->Geq      = (d->Is / d->Vt) * ExpV;   // Geq = Is/Vt * exp(Vd/Vt)
+    d->Ieq     = d->Is * (ExpV - 1.0f) - d->Geq * Vd;   // Ieq = Id - Geq*Vd
+    //printf("diode_stamp_nl: Vd=%.6g  Geq=%.6g  Ieq=%.6g Geq_prev=%.6g\n", Vd, d->Geq, d->Ieq, Geq_prev);
+
+    // Update the matrix
     int n1 = d->n1, n2 = d->n2;
-    if (n1 != -1) Gm[n1][n1] += d->Gd;
-    if (n2 != -1) Gm[n2][n2] += d->Gd;
+    if (n1 != -1) Gm[n1][n1] += (d->Geq);
+    if (n2 != -1) Gm[n2][n2] += (d->Geq);
     if (n1 != -1 && n2 != -1) {
-        Gm[n1][n2] -= d->Gd;
-        Gm[n2][n1] -= d->Gd;
+        Gm[n1][n2] -= (d->Geq);
+        Gm[n2][n1] -= (d->Geq);
     }
-    if (n1 != -1) I[n1] -= d->Ieq;
-    if (n2 != -1) I[n2] += d->Ieq;
+    if (n1 != -1) I[n1] -= (d->Ieq);
+    if (n2 != -1) I[n2] += (d->Ieq);
 }
 void dio_update(Component *c) {
     Diode *d = &c->u.dio;
     d->v_prev = (d->n1!=-1? v[d->n1]:0) - (d->n2!=-1? v[d->n2]:0);
+    //printf("diode_update: v_prev=%.6g\n", d->v_prev);
 }
 
 // — Component registration —
@@ -237,7 +248,7 @@ void add_diode(int n1,int n2,float Is,float Vt) {
     c->stamp_lin = NULL;
     c->stamp_nl  = dio_stamp_nl;
     c->update    = dio_update;
-    c->u.dio     = (Diode){n1,n2,Is,Vt,0,0,0};
+    c->u.dio     = (Diode){n1,n2,Is,Vt,1.0f,0,0};
 }
 
 // — Single update call —
@@ -245,19 +256,23 @@ void add_diode(int n1,int n2,float Is,float Vt) {
 void update_all(float t) {
     // 1) stamp all linear parts once
     clear_system();
-    for (int i = 0; i < ncomps; i++)
-        if (comps[i].stamp_lin)
+    for (int i = 0; i < ncomps; i++) {
+        if (comps[i].stamp_lin) {
             comps[i].stamp_lin(&comps[i], G, Ivec, t);
-    memcpy(G_lin, G,    sizeof G);
-    memcpy(I_lin, Ivec, sizeof Ivec);
-    print_matrix(G_lin, I_lin, ncomps);
+        }
+    }
+    //printf("Linear components stamped\n");
+    //print_matrix(G, Ivec, nnodes);
 
-    // 2) Newton loop for diode only
+    // 2) Newton loop for nonlinear parts
+    float G_cpy[MAT_SIZE][MAT_SIZE];
+    float Ivec_cpy[MAT_SIZE];
+    memcpy(G_cpy, G, sizeof G);
+    memcpy(Ivec_cpy, Ivec, sizeof Ivec);
     memcpy(v_prev, v, sizeof v);
     for (int iter = 0; iter < MAX_NR_ITER; iter++) {
-        // restore the linear part
-        memcpy(G,    G_lin,   sizeof G);
-        memcpy(Ivec, I_lin,   sizeof Ivec);
+
+        //printf("Update all\n");
 
         // re‐stamp *only* the diode linearization
         for (int i = 0; i < ncomps; i++) {
@@ -265,33 +280,46 @@ void update_all(float t) {
                 comps[i].stamp_nl(&comps[i], G, Ivec);
         }
 
-        solve_system(ncomps);
 
-        // compute max nonlinear residual across all diodes
+        solve_system(nnodes);
+        //print_matrix(G, Ivec, nnodes);
+
+
+        // compute max nonlinear residue across all diodes
         float max_res = 0.0f;
         for (int i = 0; i < ncomps; i++) {
             if (comps[i].type == DIO_T) {
+
                 Diode *d = &comps[i].u.dio;
                 // new diode voltage
                 float Vd = v[d->n1] - v[d->n2];
                 // true nonlinear current
                 float I_nl = d->Is * (expf(Vd/d->Vt) - 1.0f);
                 // linearized current = Gd*Vd + Ieq
-                float I_lin_approx = d->Gd * Vd + d->Ieq;
+                float I_lin_approx = d->Geq * Vd + d->Ieq;
                 // residual = mismatch
                 float res = fabsf(I_nl - I_lin_approx);
                 if (res > max_res) max_res = res;
             }
         }
 
+        //printf("iter %d: max_res=%.6g\n", iter, max_res);
+        for (int i = 0; i < ncomps; i++) {
+            if (comps[i].update && comps[i].type == DIO_T) {
+                comps[i].update(&comps[i]); // update diode only
+            }
+        }
+
+        // prepare next iter
+        memcpy(G, G_cpy, sizeof G);
+        memcpy(Ivec, Ivec_cpy, sizeof Ivec);
+        memcpy(v_prev, v, sizeof v);
+
+
         if (max_res < NR_TOL) {
             // nonlinear devices have converged
             break;
         }
-
-        // prepare next iter
-        memcpy(v_prev, v, sizeof v);
-        printf("iter %d: max_res=%.6g\n", iter, max_res);
     }
 
     // 3) update histories for C, L, D
@@ -316,28 +344,43 @@ void print_components(void) {
 
 // — Example step function —
 float step5(float t) { return t >= 1e-4f ? 5.0f : 0.0f; }
+float uni5(float t) { return 0.1f; }
+float sin5(float t) { return 5.0f * sinf(2.0f * M_PI * 1000.0f * t); }
 
 int main(void) {
     // node indices: -1=GND, 0,1,2...
+    /*
     add_vsrc(0, -1, 2, step5);
     add_res(0, 1, 10.0f);
     add_ind(1, 3,  1e-3f, 5e-6f);
     add_cap(3, -1, 1e-6f, 5e-6f);
-    //add_diode(1, -1, 1e-12f, 0.025f);
-    ncomps = 4;
+    nnodes = 4;*/
+
+    /* simple diode tester
+    add_isrc(0, -1, uni5);
+    add_res(0, -1, 100.0f);
+    add_res(0, 1, 10000.0f);
+    add_diode(1, -1, 1e-15f, 0.025875f);
+    nnodes = 2;
+    */
+
+    /* simple diode-cap tester*/
+    add_vsrc(0, -1, 1, sin5);
+    add_res(0, 2, 1.0f);
+    add_diode(2, 3, 1e-15f, 0.025875f);
+    add_cap(3, -1, 1e-6f, 5e-6f);
+    nnodes = 4;
     print_components();
 
     memset(v, 0, sizeof v);
 
-    for (int n = 0; n < 150; n++) {
+    for (int n = 0; n < 200; n++) {
         float t = n * 5e-6f;
         update_all(t);
-        //print_matrix(G, 2);
         if (n % 10 == 0) {
-            printf("t=%.6g  v0=%.6g  v1=%.6g  iL=%.6g\n",
+            printf("t=%.6g  vin=%.6g  vc=%.6g \n",
                    t,
-                   v[0], v[1],
-                   comps[1].u.ind.i_prev
+                   v[0], v[3]
             );
         }
     }

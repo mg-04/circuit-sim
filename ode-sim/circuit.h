@@ -23,7 +23,7 @@ typedef struct { int n1, n2; float (*current)(float); } ISrc;
 typedef struct { int n1, n2; float R; } Res;
 typedef struct { int n1, n2; float C, dt, i_prev, v_prev, Ieq; } Cap;
 typedef struct { int n1, n2; float L, dt, i_prev, v_prev; } Ind;
-typedef struct { int n1, n2; float Is, Vt, v_prev, Gd, Ieq; } Diode;
+typedef struct { int n1, n2; float Is, Vt, v_prev, Geq, Ieq; } Diode;
 
 typedef enum { VSRC_T, ISRC_T, RES_T, CAP_T, IND_T, DIO_T } DevType;
 typedef struct Component {
