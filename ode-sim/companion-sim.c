@@ -3,16 +3,10 @@
 #include <string.h>
 #include <math.h>
 
-#define MAT_SIZE     20    // maximum number of nodes
-#define MAX_COMPS    100   // maximum number of components
-#define MAX_NR_ITER  50
-#define NR_TOL       1e-6f
 
 // — Global nodal matrix and RHS —
 float G[MAT_SIZE][MAT_SIZE];
 float Ivec[MAT_SIZE];
-float G_lin[MAT_SIZE][MAT_SIZE];
-float I_lin[MAT_SIZE];
 float v[MAT_SIZE], v_prev[MAT_SIZE];
 
 
@@ -218,7 +212,11 @@ void print_matrix(float m[][MAT_SIZE], float I[MAT_SIZE], int n) {
     }
     printf("\n");
 }
-
+void print_vector(float v[MAT_SIZE], int n) {
+    for (int i = 0; i < n; i++)
+        printf("%8.4g ", v[i]);
+    printf("\n");
+}
 // — Capacitor companion stamp & update —
 void cap_stamp_lin(Component *c, float Gm[][MAT_SIZE], float I[], float t) {
     Cap *p = &c->u.cap;
@@ -301,11 +299,204 @@ void dio_update(Component *c) {
     //printf("diode_update: v_prev=%.6g\n", d->v_prev);
 }
 
+// — NMOS nonlinear companion stamp —
+void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
+    Nmos *m = &c->u.nmos;
+    int ng = m->ng, nd = m->nd, ns = m->ns;
+    float beta = m->beta, VT = m->Vt;
+
+    // 1) Read last iteration's voltages
+    float Vgs = m->vgs_prev;
+    float Vds = m->vds_prev;
+
+    // 2) Compute Ids and small‑signal gains g_d = ∂Ids/∂Vds, g_g = ∂Ids/∂Vgs
+    float Ids, g_d, g_g;
+    if (Vgs <= VT) {
+        // cutoff
+        Ids = 1e-8f * Vds; // small cutoff current
+        g_d = 1e-8f;
+        g_g = 0.0f;
+    }
+    else {
+        float Vov = Vgs - m->Vt;
+        if (Vds < Vov) {
+            // triode
+            Ids = m->beta*(Vds*Vov - 0.5f*Vds*Vds);
+            g_d       = m->beta*(Vov - Vds);
+            g_g       = m->beta*Vds;
+        } else {
+            // saturation w/ λ
+            Ids = 0.5f*m->beta*Vov*Vov*(1 + m->lambda*Vds);
+            g_d       = 0.5f*m->beta*Vov*Vov*m->lambda;
+            g_g       = m->beta*Vov*(1 + m->lambda*Vds);
+        }
+    }
+    // 3) Companion current source offset:
+    //    Ieq = Ids_prev - g_d*Vds_prev - g_g*Vgs_prev
+    float Ieq = Ids - g_d * Vds - g_g * Vgs;
+
+    // 4) Stamp the “resistor” part g_d between drain↔source
+    if (nd != -1) {
+        Gm[nd][nd] +=  g_d;
+        if (ns != -1) Gm[nd][ns] -=  g_d;
+    }
+    if (ns != -1) {
+        Gm[ns][ns] +=  g_d;
+        if (nd != -1) Gm[ns][nd] -=  g_d;
+    }
+
+    // 5) Stamp the transconductance g_g as a controlled source:
+    //    current g_g*(Vg−Vs) flowing from drain→source
+    if (ng != -1) {
+        // injection at drain: −g_g·Vg + g_g·Vs
+        if (nd != -1) {
+            Gm[nd][ng] += g_g;
+            if (ns != -1) Gm[nd][ns] +=  -g_g;
+        }
+        // injection at source: +g_g·Vg − g_g·Vs
+        if (ns != -1) {
+            Gm[ns][ng] +=  -g_g;
+            Gm[ns][ns] += +g_g;
+        }
+    }
+
+    // 6) Stamp the Ieq current source (from drain→source)
+    if (nd != -1) I[nd] -= Ieq;
+    if (ns != -1) I[ns] += Ieq;
+    printf("nmos_stamp_nl: vds=%.6g vgs=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n", m->vds_prev, m->vgs_prev,  Ids, g_g, g_d, Ieq);
+}
+
+// — NMOS update: grab the new operating point voltages —
+void nmos_update(Component *c) {
+    Nmos *m = &c->u.nmos;
+    // 1) read the raw node voltages
+    float vg = (m->ng != -1 ? v[m->ng] : 0.0f);
+    float vd = (m->nd != -1 ? v[m->nd] : 0.0f);
+    float vs = (m->ns != -1 ? v[m->ns] : 0.0f);
+
+    float new_vgs = vg - vs;
+    float new_vds = vd - vs;
+
+    // 2) clamp each delta
+    float dgs = new_vgs - m->vgs_prev;
+    if      (dgs >  DV_MAX) new_vgs = m->vgs_prev + DV_MAX;
+    else if (dgs < -DV_MAX) new_vgs = m->vgs_prev - DV_MAX;
+
+    float dds = new_vds - m->vds_prev;
+    if      (dds >  DV_MAX) new_vds = m->vds_prev + DV_MAX;
+    else if (dds < -DV_MAX) new_vds = m->vds_prev - DV_MAX;
+
+    // 3) store the clamped values
+    m->vgs_prev = new_vgs;
+    m->vds_prev = new_vds;
+
+    printf("nmos_update (clamped): vgs=%.6g  vds=%.6g\n",
+           m->vgs_prev, m->vds_prev);
+}
+
+// — PMOS nonlinear companion stamp —
+void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
+    Pmos *m = &c->u.pmos;
+    int ng = m->ng, nd = m->nd, ns = m->ns;
+    float beta = m->beta, VT = m->Vt, lambda = m->lambda;
+
+    // 1) get last‐step Vsg, Vsd
+    float Vsg = m->vsg_prev;
+    float Vsd = m->vsd_prev;
+
+    // 2) piecewise Ids, small‐signal gains
+    float Ids, g_d, g_g;
+    if (Vsg <= VT) {
+        // cutoff
+        Ids = 1e-8f * Vsd; // small cutoff current
+        g_d = 1e-8f;
+        g_g = 0.0f;
+    } else {
+        float Vov = Vsg - VT;
+        if (Vsd < Vov) {
+            // triode
+            Ids = beta * (Vsd*Vov - 0.5f*Vsd*Vsd);
+            g_d = beta * (Vov - Vsd);
+            g_g = beta * Vsd;
+        } else {
+            // saturation w/ λ
+            Ids = 0.5f * beta * Vov*Vov * (1 + lambda*Vsd);
+            g_d = 0.5f * beta * Vov*Vov * lambda;
+            g_g = beta * Vov * (1 + lambda*Vsd);
+        }
+    }
+
+    // 3) companion current offset: Ieq = Ids - g_d*Vsd - g_g*Vsg
+    float Ieq = Ids - g_d*Vsd - g_g*Vsg;
+
+    // 4) stamp g_d resistor between D↔S
+    if (nd != -1) {
+        Gm[nd][nd] +=  g_d;
+        if (ns != -1) Gm[nd][ns] -=  g_d;
+    }
+    if (ns != -1) {
+        Gm[ns][ns] +=  g_d;
+        if (nd != -1) Gm[ns][nd] -=  g_d;
+    }
+
+    // 5) stamp transconductance g_g*(Vsg) as a ctrl source from S→D
+    //    (i = g_g*(Vs - Vg), flows source→drain)
+    if (ng != -1) {
+        // injection at drain: +i = +(-g_g*Vg + g_g*Vs)
+        if (nd != -1) {
+            Gm[nd][ng] += g_g;
+            if (ns != -1) Gm[nd][ns] +=  -g_g;
+        }
+        // injection at source: -i = +(g_g*Vg - g_g*Vs)
+        if (ns != -1) {
+            Gm[ns][ng] +=  -g_g;
+            Gm[ns][ns] += +g_g;
+        }
+    }
+
+    // 6) stamp Ieq current source from S→D:
+    //    +Ieq at drain, -Ieq at source
+    if (nd != -1) I[nd] += Ieq;
+    if (ns != -1) I[ns] -= Ieq;
+
+    printf("pmos_stamp_nl: Vsd=%.6g Vsg=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n",
+           Vsd, Vsg, Ids, g_g, g_d, Ieq);
+}
+
+// — PMOS update: read new voltages, step‑limit, store Vsg/Vsd —
+void pmos_update(Component *c) {
+    Pmos *m = &c->u.pmos;
+    float vg = (m->ng != -1 ? v[m->ng] : 0.0f);
+    float vd = (m->nd != -1 ? v[m->nd] : 0.0f);
+    float vs = (m->ns != -1 ? v[m->ns] : 0.0f);
+
+    // raw new source‐gate and source‐drain voltages
+    float new_vsg = vs - vg;
+    float new_vsd = vs - vd;
+
+    // clamp each to ±DV_MAX
+    float dsg = new_vsg - m->vsg_prev;
+    if      (dsg >  DV_MAX) new_vsg = m->vsg_prev + DV_MAX;
+    else if (dsg < -DV_MAX) new_vsg = m->vsg_prev - DV_MAX;
+
+    float dsd = new_vsd - m->vsd_prev;
+    if      (dsd >  DV_MAX) new_vsd = m->vsd_prev + DV_MAX;
+    else if (dsd < -DV_MAX) new_vsd = m->vsd_prev - DV_MAX;
+
+    // store for next residue()
+    m->vsg_prev = new_vsg;
+    m->vsd_prev = new_vsd;
+
+    printf("pmos_update (clamped): Vsg=%.6g  Vsd=%.6g\n",
+           m->vsg_prev, m->vsd_prev);
+}
+
+
 // — Component registration —
 void add_vsrc(int n1,int n2, int ni, float (*volt)(float)) {
     // ni for an internal node for an extra row in the equation.
     Component *c = &comps[ncomps++];
-    c->type      = VSRC_T;
+    c->type      = LIN_T;
     c->stamp_lin = vsrc_stamp;
     c->stamp_nl  = NULL;
     c->update    = NULL;
@@ -313,7 +504,7 @@ void add_vsrc(int n1,int n2, int ni, float (*volt)(float)) {
 }
 void add_isrc(int n1,int n2, float (*curr)(float)) {
     Component *c = &comps[ncomps++];
-    c->type      = ISRC_T;
+    c->type      = LIN_T;
     c->stamp_lin = isrc_stamp;
     c->stamp_nl  = NULL;
     c->update    = NULL;
@@ -321,7 +512,7 @@ void add_isrc(int n1,int n2, float (*curr)(float)) {
 }
 void add_vcvs(int n1,int n2, int np, int nn, int ni, float A) {
     Component *c = &comps[ncomps++];
-    c->type      = VCVS_T;
+    c->type      = STA_T;
     c->stamp_lin = vcvs_stamp;
     c->stamp_nl  = NULL;
     c->update    = NULL;
@@ -329,31 +520,15 @@ void add_vcvs(int n1,int n2, int np, int nn, int ni, float A) {
 }
 void add_vccs(int n1,int n2, int np, int nn, float A) {
     Component *c = &comps[ncomps++];
-    c->type      = VCCS_T;
+    c->type      = STA_T;
     c->stamp_lin = vccs_stamp;
     c->stamp_nl  = NULL;
     c->update    = NULL;
     c->u.vccs     = (Vccs){n1,n2, np, nn, A};
 }
-void add_ccvs(int n1,int n2, int np, int nn, int ni, float A) {
-    Component *c = &comps[ncomps++];
-    c->type      = CCVS_T;
-    c->stamp_lin = ccvs_stamp;
-    c->stamp_nl  = NULL;
-    c->update    = NULL;
-    c->u.ccvs     = (Ccvs){n1,n2, np, nn, ni, A};
-}
-void add_cccs(int n1,int n2, int np, int nn, float A) {
-    Component *c = &comps[ncomps++];
-    c->type      = CCCS_T;
-    c->stamp_lin = cccs_stamp;
-    c->stamp_nl  = NULL;
-    c->update    = NULL;
-    c->u.cccs     = (Cccs){n1,n2, np, nn, A};
-}
 void add_res(int n1,int n2, float R) {
     Component *c = &comps[ncomps++];
-    c->type      = RES_T;
+    c->type      = STA_T;
     c->stamp_lin = res_stamp;
     c->stamp_nl  = NULL;
     c->update    = NULL;
@@ -361,7 +536,7 @@ void add_res(int n1,int n2, float R) {
 }
 void add_cap(int n1,int n2,float C,float dt) {
     Component *c = &comps[ncomps++];
-    c->type      = CAP_T;
+    c->type      = LIN_T;
     c->stamp_lin = cap_stamp_lin;
     c->stamp_nl  = NULL;
     c->update    = cap_update;
@@ -369,7 +544,7 @@ void add_cap(int n1,int n2,float C,float dt) {
 }
 void add_ind(int n1,int n2,float L,float dt) {
     Component *c = &comps[ncomps++];
-    c->type      = IND_T;
+    c->type      = LIN_T;
     c->stamp_lin = ind_stamp_lin;
     c->stamp_nl  = NULL;
     c->update    = ind_update;
@@ -377,11 +552,30 @@ void add_ind(int n1,int n2,float L,float dt) {
 }
 void add_diode(int n1,int n2,float Is,float Vt) {
     Component *c = &comps[ncomps++];
-    c->type      = DIO_T;
+    c->type      = NL_T;
     c->stamp_lin = NULL;
     c->stamp_nl  = dio_stamp_nl;
     c->update    = dio_update;
     c->u.dio     = (Diode){n1,n2,Is,Vt,1.0f,0,0};
+}
+void add_nmos(int ng,int nd, int ns, float beta, float Vt, float lambda) {
+    // Linear: beta * [(Vgs-Vt) * Vds - Vds^2 / 2]
+    // Saturation: 0.5 beta * (Vgs-Vt)^2
+    Component *c = &comps[ncomps++];
+    c->type      = NL_T;
+    c->stamp_lin = NULL;
+    c->stamp_nl  = nmos_stamp_nl;
+    c->update    = nmos_update;
+    c->u.nmos     = (Nmos){ng,nd,ns,beta,Vt, lambda, 0.01f, 0.01f};
+}
+void add_pmos(int ng,int nd, int ns, float beta, float Vt, float lambda) {
+    // everything's negative
+    Component *c = &comps[ncomps++];
+    c->type      = NL_T;
+    c->stamp_lin = NULL;
+    c->stamp_nl  = pmos_stamp_nl; // same as NMOS
+    c->update    = pmos_update;   // same as NMOS
+    c->u.pmos     = (Pmos){ng,nd,ns,beta,Vt, lambda, 0.01f, 0.01f};
 }
 
 // — Single update call —
@@ -397,92 +591,85 @@ void update_all(float t) {
     //printf("Linear components stamped\n");
     //print_matrix(G, Ivec, nnodes);
 
-    // 2) Newton loop for nonlinear parts
-    float G_cpy[MAT_SIZE][MAT_SIZE];
-    float Ivec_cpy[MAT_SIZE];
-    memcpy(G_cpy, G, sizeof G);
-    memcpy(Ivec_cpy, Ivec, sizeof Ivec);
+    // 2) Snapshot G, I with only linear components, and previous v
+    float G_lin[MAT_SIZE][MAT_SIZE];
+    float I_lin[MAT_SIZE];
+    float prev_v[MAT_SIZE];
+    memcpy(G_lin, G, sizeof G);
+    memcpy(I_lin, Ivec, sizeof Ivec);
     memcpy(v_prev, v, sizeof v);
+
+    // 3) Newton-Raphson loop for all nonlinear devices
     for (int iter = 0; iter < MAX_NR_ITER; iter++) {
+        // 3.1 restore the linear stamps
+        memcpy(G,    G_lin, sizeof G);
+        memcpy(Ivec, I_lin, sizeof Ivec);
 
-        //printf("Update all\n");
-
-        // re‐stamp *only* the diode linearization
+        // 3.2 stamp *only* nonlinear models
         for (int i = 0; i < ncomps; i++) {
             if (comps[i].stamp_nl)
                 comps[i].stamp_nl(&comps[i], G, Ivec);
         }
 
-
+        // 3.3 solve the system
+        print_matrix(G, Ivec, nnodes);
         solve_system(nnodes);
-        //print_matrix(G, Ivec, nnodes);
 
-
-        // compute max nonlinear residue across all diodes
-        float max_res = 0.0f;
-        for (int i = 0; i < ncomps; i++) {
-            if (comps[i].type == DIO_T) {
-
-                Diode *d = &comps[i].u.dio;
-                // new diode voltage
-                float Vd = v[d->n1] - v[d->n2];
-                // true nonlinear current
-                float I_nl = d->Is * (expf(Vd/d->Vt) - 1.0f);
-                // linearized current = Gd*Vd + Ieq
-                float I_lin_approx = d->Geq * Vd + d->Ieq;
-                // residual = mismatch
-                float res = fabsf(I_nl - I_lin_approx);
-                if (res > max_res) max_res = res;
-            }
+        // 3.4 compute dv, check for convergence
+        float maxdv = 0.0f;
+        for (int n = 0; n < nnodes; n++) {
+            float dv = fabsf(v[n] - prev_v[n]);
+            if (dv > maxdv) maxdv = dv;
+        }
+        printf("iter %d: max_res=%.6g\n", iter, maxdv);
+        if (maxdv < NR_TOL) {
+            // converged!
+            break;
         }
 
-        //printf("iter %d: max_res=%.6g\n", iter, max_res);
+        // 3.5 Update every device's internal operating point
         for (int i = 0; i < ncomps; i++) {
-            if (comps[i].update && comps[i].type == DIO_T) {
+            if (comps[i].update && comps[i].type == NL_T) {
                 comps[i].update(&comps[i]); // update diode only
             }
         }
 
-        // prepare next iter
-        memcpy(G, G_cpy, sizeof G);
-        memcpy(Ivec, Ivec_cpy, sizeof Ivec);
-        memcpy(v_prev, v, sizeof v);
-
-
-        if (max_res < NR_TOL) {
-            // nonlinear devices have converged
-            break;
-        }
+        // 3.6 prepare for next iteration
+        memcpy(prev_v, v, sizeof prev_v);
+        print_vector(v, nnodes);
     }
 
-    // 3) update histories for C, L, D
-    for (int i = 0; i < ncomps; i++)
-        if (comps[i].update)
-            comps[i].update(&comps[i]); 
+    // 4) final update so device states match the converged voltages
+    for (int i = 0; i < ncomps; i++) {
+        if (comps[i].update) {
+            comps[i].update(&comps[i]);
+        }
+    }
     
 }
-
 void print_components(void) {
     for (int i = 0; i < ncomps; i++) {
+        printf("Component %d: ", i);
         switch (comps[i].type) {
-            case VSRC_T: printf("Vsrc %d: %d %.6g\n", i, comps[i].u.vsrc.n1, comps[i].u.vsrc.n2); break;
-            case ISRC_T: printf("Isrc %d: %d %.6g\n", i, comps[i].u.isrc.n1, comps[i].u.isrc.n2); break;
-            case RES_T: printf("Res  %d: %d %d %.6g\n", i, comps[i].u.res.n1, comps[i].u.res.n2, comps[i].u.res.R); break;
-            case CAP_T: printf("Cap  %d: %d %d %.6g\n", i, comps[i].u.cap.n1, comps[i].u.cap.n2, comps[i].u.cap.C); break;
-            case IND_T: printf("Ind  %d: %d %d %.6g\n", i, comps[i].u.ind.n1, comps[i].u.ind.n2, comps[i].u.ind.L); break;
-            case DIO_T: printf("Dio  %d: %d %d %.6g\n", i, comps[i].u.dio.n1, comps[i].u.dio.n2, comps[i].u.dio.Is); break;
+            case LIN_T: printf("LIN_T "); break;
+            case STA_T: printf("STA_T "); break;
+            case NL_T:  printf("NL_T ");  break;
+            default:    printf("??? ");   break;
         }
+        printf("\n");
     }
 }
 
 // — Example input functions —
 float step5(float t) { return t >= 1e-4f ? 5.0f : 0.0f; }
 float dc5(float t) { return 5.0f; }
+float dc10(float t) { return 10.0f; }
+float dc0(float t) { return 0.0f; }
 float sin5(float t) { return 5.0f * sinf(2.0f * M_PI * 1000.0f * t); }
 // two‑tone source: 100 Hz + 10 kHz, 1 V each
 float two_tone(float t) {
-    return sinf(2.0f * M_PI * 500.0f * t)
-         + sinf(2.0f * M_PI * 1500.0f * t);
+    return sinf(2.0f * M_PI * 100.0f * t)
+         + sinf(2.0f * M_PI * 10000.0f * t);
 }
 
 int main(void) {
@@ -502,13 +689,13 @@ int main(void) {
     add_cap(3, -1, 1e-6f, 5e-6f);
     nnodes = 4;*/
 
-    /* simple diode tester
-    add_isrc(0, -1, uni5);
+    // simple diode tester
+    /*add_isrc(0, -1, dc5);
     add_res(0, -1, 100.0f);
     add_res(0, 1, 10000.0f);
     add_diode(1, -1, 1e-15f, 0.025875f);
-    nnodes = 2;
-    */
+    nnodes = 2;*/
+    
 
     /* simple diode-cap tester*/
     /*
@@ -572,17 +759,42 @@ int main(void) {
     //    nodes 0–9, so:
     nnodes = 10;
     */
-    memset(v, 0, sizeof v);
 
-    for (int n = 0; n < 5000; n++) {
+    // simple nmos tester
+    /*
+    add_vsrc(0, -1, 1, dc5);    // g
+    add_vsrc(2, -1, 3, dc5);    // d
+    add_nmos(0, 2, -1, 0.02f, 1.5f); // ng=0, nd=2, ns=-1
+    nnodes = 4;
+    */
+
+    // nmos convergence tester
+    /*
+    add_vsrc(0, -1, 3, dc5);    // g
+    add_vsrc(1, -1, 4, dc10);    // d
+    add_res(1, 2, 100.0f); 
+    add_nmos(0, 2, -1, 0.02f, 1.5f, 0.005); // ng=0, nd=3, ns=2
+    nnodes = 5;
+    */
+    
+    // cmos not gate
+    add_vsrc(0, -1, 4, dc5);    // g
+    add_vsrc(1, -1, 3, dc5);    // dd
+    add_nmos(0, 2, -1, 0.02f, 1.5f, 0.000); // ng=0, nd=4, ns=-1
+    add_pmos(0, 2, 1, 0.02f, 1.5f, 0.000); // ng=0, nd=5, ns=-1
+    //add_res(2, -1, 1e10f);
+    nnodes = 5;
+    memset(v, 0, sizeof v); 
+
+    for (int n = 0; n < 1; n++) {
         float t = n * 5e-6f;
         update_all(t);
         if (n % 1 == 0) {
             // write one line of CSV
-            fprintf(fp, "%.6g,%.6g,%.6g\n",
+            printf("%.6g,%.6g,%.6g\n",
                     t,
-                    v[1],   // vin at node 1
-                    v[7]    // vout at node 4
+                    v[2],   // vin at node 1
+                    comps[2].u.nmos.Ids_prev    // vout at node 4
             );
         }
     }
