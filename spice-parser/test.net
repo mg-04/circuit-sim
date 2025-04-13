@@ -1,0 +1,15 @@
+* Simple RLC Circuit
+
+V1 1 0 5
+
+R1 1 2 10
+
+L1 2 3 10
+
+C1 3 4 1u
+
+.DC V1 0 10 1
+
+.PLOT DC V(1,2) V(3) I(Vmeas)
+
+.END
