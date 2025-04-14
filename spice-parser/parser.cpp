@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <vector>
 #include <sstream>
+#include <memory>
 
 
 // reference: https://web.stanford.edu/class/ee133/handouts/general/spice_ref.pdf
@@ -22,7 +23,7 @@ void parseLine(const std::string& line) {
         return;
     }
 
-    Component component;
+    std::unique_ptr<Component> componentPtr = nullptr;
 
     if (tokens[0][0] == 'V') {
         // voltage source: Vname N+ N- <DC=DCValue>
@@ -32,9 +33,9 @@ void parseLine(const std::string& line) {
             return;
         }
 
-        VoltageSource v{std::stod(tokens[3])};
-        v.setName(tokens[0]);
-        component = v;
+        auto v = std::make_unique<VoltageSource>(std::stod(tokens[3]));
+        v->setName(tokens[0]);
+        componentPtr = std::move(v);
     } else if (tokens[0][0] == 'I') {
         // current source: Iname N+ N- <DC=DCValue>
         if (tokens.size() != 4) {
@@ -42,9 +43,9 @@ void parseLine(const std::string& line) {
             return;
         }
 
-        CurrentSource c{std::stod(tokens[3])};
-        c.setName(tokens[0]);
-        component = c;
+        auto c = std::make_unique<CurrentSource>(std::stod(tokens[3]));
+        c->setName(tokens[0]);
+        componentPtr = std::move(c);
     } else if (tokens[0][0] == 'R') {
         // resistor: Rname N+ N- Value
         if (tokens.size() != 4) {
@@ -52,9 +53,9 @@ void parseLine(const std::string& line) {
             return;
         }
 
-        Resistor r{std::stod(tokens[3])};
-        r.setName(tokens[0]);
-        component = r;
+        auto r = std::make_unique<Resistor>(std::stod(tokens[3]));
+        r->setName(tokens[0]);
+        componentPtr = std::move(r);
     } else if (tokens[0][0] == 'C') {
         // capacitor: Cname N+ N- Value <IC=Initial Condition>
 
@@ -63,13 +64,13 @@ void parseLine(const std::string& line) {
             return;
         }
 
-        Capacitor c{std::stod(tokens[3])};
-        c.setName(tokens[0]);
+        auto c = std::make_unique<Capacitor>(std::stod(tokens[3]));
+        c->setName(tokens[0]);
         if (tokens.size() == 5) {
-            c.setInitialCondition(std::stod(tokens[4]));
+            c->setInitialCondition(std::stod(tokens[4]));
         } 
 
-        component = c;
+        componentPtr = std::move(c);
     } else if (tokens[0][0] == 'L') {
         // inductor: Lname N+ N- Value <IC=Initial Condition>
         if (tokens.size() != 5 && tokens.size() != 4) {
@@ -77,13 +78,13 @@ void parseLine(const std::string& line) {
             return;
         }
 
-        Inductor l{std::stod(tokens[3])};
-        l.setName(tokens[0]);
+        auto l = std::make_unique<Inductor>(std::stod(tokens[3]));
+        l->setName(tokens[0]);
         if (tokens.size() == 5) {
-            l.setInitialCondition(std::stod(tokens[4]));
+            l->setInitialCondition(std::stod(tokens[4]));
         } 
 
-        component = l;
+        componentPtr = std::move(l);
     } else {
         // something went wrong!
         std::cout << "Not implemented yet or error: " << line << std::endl;
@@ -97,23 +98,23 @@ void parseLine(const std::string& line) {
     if (nodes.count(std::stoi(tokens[1])) == 0) {
         Node *pNode = new Node{std::stoi(tokens[1]), {}};
         nodes[pNode->getId()] = pNode;
-        pNode->addComponent(component);
-        component.setPositiveNode(pNode);
+        pNode->addComponent(*componentPtr);
+        componentPtr->setPositiveNode(pNode);
     } else {
         Node *pNode = nodes[std::stoi(tokens[1])];
-        pNode->addComponent(component);
-        component.setPositiveNode(pNode);
+        pNode->addComponent(*componentPtr);
+        componentPtr->setPositiveNode(pNode);
     }
 
     if (nodes.count(std::stoi(tokens[2])) == 0) {
         Node *nNode = new Node{std::stoi(tokens[2]), {}};
         nodes[nNode->getId()] = nNode;
-        nNode->addComponent(component);
-        component.setNegativeNode(nNode);
+        nNode->addComponent(*componentPtr);
+        componentPtr->setNegativeNode(nNode);
     } else {
         Node *nNode = nodes[std::stoi(tokens[2])];
-        nNode->addComponent(component);
-        component.setNegativeNode(nNode);
+        nNode->addComponent(*componentPtr);
+        componentPtr->setNegativeNode(nNode);
     }
 }
 
