@@ -12,7 +12,8 @@ void dio_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
 
     float Geq      = (d->Is / d->Vt) * ExpV;   // Geq = Is/Vt * exp(Vd/Vt)
     float Ieq     = d->Is * (ExpV - 1.0f) - Geq * Vd;   // Ieq = Id - Geq*Vd
-    //printf("diode_stamp_nl: Vd=%.6g  Geq=%.6g  Ieq=%.6g Geq_prev=%.6g\n", Vd, d->Geq, d->Ieq, Geq_prev);
+    if (PRINT_NL)
+        ("diode_stamp_nl: Vd=%.6g  Geq=%.6g  Ieq=%.6g v_prev=%.6g\n", Vd, Geq, Ieq, Vd);
 
     // Update the matrix
     int n1 = d->n1, n2 = d->n2;
@@ -28,7 +29,8 @@ void dio_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
 void dio_update(Component *c) {
     Diode *d = &c->u.dio;
     d->v_prev = (d->n1!=-1? v[d->n1]:0) - (d->n2!=-1? v[d->n2]:0);
-    //printf("diode_update: v_prev=%.6g\n", d->v_prev);
+    if (PRINT_NL)
+        printf("diode_update: v_prev=%.6g\n", d->v_prev);
 }
 
 // — NMOS nonlinear companion stamp —
@@ -95,7 +97,8 @@ void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     // 6) Stamp the Ieq current source (from drain→source)
     if (nd != -1) I[nd] -= Ieq;
     if (ns != -1) I[ns] += Ieq;
-    printf("nmos_stamp_nl: vds=%.6g vgs=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n", m->vds_prev, m->vgs_prev,  Ids, g_g, g_d, Ieq);
+    if (PRINT_NL)
+        printf("nmos_stamp_nl: vds=%.6g vgs=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n", m->vds_prev, m->vgs_prev,  Ids, g_g, g_d, Ieq);
 }
 
 // — NMOS update: grab the new operating point voltages —
@@ -122,8 +125,8 @@ void nmos_update(Component *c) {
     m->vgs_prev = new_vgs;
     m->vds_prev = new_vds;
 
-    printf("nmos_update (clamped): vgs=%.6g  vds=%.6g\n",
-           m->vgs_prev, m->vds_prev);
+    if (PRINT_NL)
+        printf("nmos_update (clamped): vgs=%.6g  vds=%.6g\n", m->vgs_prev, m->vds_prev);
 }
 
 // — PMOS nonlinear companion stamp —
@@ -191,8 +194,9 @@ void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     if (nd != -1) I[nd] += Ieq;
     if (ns != -1) I[ns] -= Ieq;
 
-    printf("pmos_stamp_nl: Vsd=%.6g Vsg=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n",
-           Vsd, Vsg, Ids, g_g, g_d, Ieq);
+    if (PRINT_NL)
+        printf("pmos_stamp_nl: Vsd=%.6g Vsg=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n",
+            Vsd, Vsg, Ids, g_g, g_d, Ieq);
 }
 
 // — PMOS update: read new voltages, step‑limit, store Vsg/Vsd —
@@ -219,6 +223,6 @@ void pmos_update(Component *c) {
     m->vsg_prev = new_vsg;
     m->vsd_prev = new_vsd;
 
-    printf("pmos_update (clamped): Vsg=%.6g  Vsd=%.6g\n",
-           m->vsg_prev, m->vsd_prev);
+    if (PRINT_NL)
+        printf("pmos_update (clamped): Vsg=%.6g  Vsd=%.6g\n", m->vsg_prev, m->vsd_prev);
 }

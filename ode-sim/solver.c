@@ -38,6 +38,23 @@ void solve_system(int n) {
         for (int i = k+1; i < n; i++) {
             float m = A[i][k] / A[k][k];
             for (int j = k; j <= n; j++)
+                /*
+                This is the most expensive step
+                Multiplication, and subtraction
+                Need something in the memory fetching the result in the memory, and then save its result
+                Nice thing: Just iterate over a bunch of js
+
+                Memory block: A (starts at 0)
+                    Make size a power of 2 (let's say 128x128)
+                    Input: address (translated from i, j), WE, data
+                         Address fetcher: input i and j, output: address
+                         Registers for i, j, k                 
+                    Output: data
+
+                m is the result from a division, done once per row
+                    Probably a register somewhere that holds the value of m
+
+                */
                 A[i][j] -= m * A[k][j];
         }
     }

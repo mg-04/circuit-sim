@@ -1,25 +1,20 @@
-CC = gcc
-CFLAGS = -g -Wall -Wextra -O2
+CC      := gcc
+CFLAGS  := -g -Wall -Wextra -O2 -I.
 
-# your sources
-SRCS    = solver.c linear.c nonlinear.c register.c newton.c main.c
-OBJS    = $(SRCS:.c=.o)
+# your “library” modules + driver
+SRC := solver.c linear.c nonlinear.c add_component.c newton.c \
+       input_funcs.c driver.c
 
-# final executable
-TARGET  = simulator
+TEST_SRCS := $(wildcard tests/test_*.c)
+TESTS     := $(patsubst tests/%.c,%,$(TEST_SRCS))
 
-# default target
-all: $(TARGET)
+.PHONY: all clean
 
-# link
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^
+all: $(TESTS)
 
-# compile (also recompile if circuit.h changes)
-%.o: %.c circuit.h
-	$(CC) $(CFLAGS) -c $<
+# each test links *all* the SRC plus its own test_*.c
+$(TESTS): %: tests/%.c $(SRC)
+	$(CC) $(CFLAGS) -o $@ $(SRC) $<
 
-# clean up
-.PHONY: clean
 clean:
-	rm -f $(TARGET) $(OBJS)
+	rm -f $(TESTS) *.o
