@@ -35,8 +35,12 @@ void update_all(float t) {
         }
 
         // 3.3 solve the system
-        //print_matrix(G, Ivec, nnodes);
+        if (PRINT_MAT)
+            print_matrix(G, Ivec, nnodes);
         solve_system(nnodes);
+        if (PRINT_MAT)
+            print_vector(v, nnodes);
+
         /* solve_system() solves in v, for Gv = I
         G, v, Ivec are all declared globally*/
 
@@ -46,8 +50,9 @@ void update_all(float t) {
             float dv = fabsf(v[n] - prev_v[n]);
             if (dv > maxdv) maxdv = dv;
         }
-        //printf("iter %d: max_res=%.6g\n", iter, maxdv);
-        if (maxdv < NR_TOL) {
+        if (PRINT_MAT)
+            printf("iter %d: max_res=%.6g\n", iter, maxdv);
+        if (maxdv < 1e-4f) {    // TODO: make this a global constant
             // converged!
             break;
         }
@@ -61,7 +66,6 @@ void update_all(float t) {
 
         // 3.6 prepare for next iteration
         memcpy(prev_v, v, sizeof prev_v);
-        //print_vector(v, nnodes);
     }
 
     // 4) final update so device states match the converged voltages
