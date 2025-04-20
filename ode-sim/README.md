@@ -2,12 +2,24 @@
 
 Reference: https://www.ecircuitcenter.com/SpiceTopics/Overview/Overview.htm
 
-# File list
-- `main.c`: tester code
+# Compilation
+## File List
+- `driver.c`: Driver that loads test cases from the `tests` folder
+    - `test_lrc.c`: simple linear LRC circuit
+    - `test_doubler.c`: diode voltage doubler
+    - `test_4th.c`: 4th-order Sallen-Key filter
+    - `test_not.c`: simple CMOS NOT gate
+    - `test_dff.c`: master-slave D flip flop, edge triggered
+- `add_component.c`: user level API to register the components
+- `input_funcs.c`: temporary files that define input voltage functions
+
 - `newton.c`: Newton-Raphson loop to solve and simulate the circuit
 - `linear.c`, `nonlinear.c`: stamp and update functions for various components
-- `add_component.c`: user level API to register the components
 - `solver.c`: Gaussian Matrix solver
+
+## Makefile
+Run `make all` to compile all test cases
+- `make test_*` will only compile `tests/test_*.c` to `./test_*.exe`
 
 # API
 Circuit-Sim maintains a global array of components and their corresponding constants and variables. The user can add components and specify their behaviors.

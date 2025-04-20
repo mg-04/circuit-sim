@@ -7,11 +7,14 @@
 #include <stdlib.h>
 #include <math.h>
 
-#define MAT_SIZE     20    // maximum number of nodes
+#define MAT_SIZE     50    // maximum number of nodes
 #define MAX_COMPS    100   // maximum number of components
 #define MAX_NR_ITER  20
-#define NR_TOL       1e-6f
+#define NR_TOL       1e-4f
 #define DV_MAX          100.0f
+
+#define PRINT_NL    0
+#define PRINT_MAT  0
 
 // — Global nodal matrix and RHS —
 extern float G[MAT_SIZE][MAT_SIZE];
@@ -53,7 +56,7 @@ typedef struct {
 typedef struct { 
     int n1, n2;                 // nodes
     float C, dt;                // device constants
-    float i_prev, v_prev;  // previous values
+    float i_prev, v_prev;       // previous values
 } Cap;
 typedef struct { 
     int n1, n2; 
@@ -155,6 +158,7 @@ void add_diode(int n1, int n2, float Is, float Vt);
 void add_nmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
 void add_pmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
 
-
+void add_not(int vin, int vout, int vDD);
+void add_nand(int vina, int vinb, int vout, int vn, int vDD);
 
 #endif // CIRCUIT_H

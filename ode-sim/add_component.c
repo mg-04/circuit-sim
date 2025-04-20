@@ -80,7 +80,7 @@ void add_nmos(int ng,int nd, int ns, float beta, float Vt, float lambda) {
     c->stamp_lin = NULL;
     c->stamp_nl  = nmos_stamp_nl;
     c->update    = nmos_update;
-    c->u.nmos    = (Nmos){ng,nd,ns,beta,Vt, lambda, 0.01f, 0.01f};
+    c->u.nmos    = (Nmos){ng,nd,ns,beta,Vt, lambda, 2.5f, 2.5f};
 }
 void add_pmos(int ng,int nd, int ns, float beta, float Vt, float lambda) {
     // everything's negative
@@ -89,5 +89,18 @@ void add_pmos(int ng,int nd, int ns, float beta, float Vt, float lambda) {
     c->stamp_lin = NULL;
     c->stamp_nl  = pmos_stamp_nl; 
     c->update    = pmos_update;   
-    c->u.pmos    = (Pmos){ng,nd,ns,beta,Vt, lambda, 0.01f, 0.01f};
+    c->u.pmos    = (Pmos){ng,nd,ns,beta,Vt, lambda, 2.5f, 2.5f};
+}
+
+void add_not(int vin, int vout, int vDD) {
+    add_nmos(vin, vout, -1, 0.02f, 1.5f, 100.000);
+    add_pmos(vin, vout, vDD, 0.02f, 1.5f, 100.000);
+    printf("1\n");
+}
+
+void add_nand(int vina, int vinb, int vout, int vn, int vDD) {
+    add_nmos(vina, vout, vn, 0.02f, 1.5f, 100.000);
+    add_nmos(vinb, vn, -1, 0.02f, 1.5f, 100.000);
+    add_pmos(vina, vout, vDD, 0.02f, 1.5f, 100.000);
+    add_pmos(vinb, vout, vDD, 0.02f, 1.5f, 100.000);
 }
