@@ -21,9 +21,24 @@ void vsrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
     // Adding an ideal voltage source
     // adds a new "virtual" node (ni) to the circuit.
     VSrc *s = &c->u.vsrc;
-    float E = s->voltage(t);
+    TransientSource *src = s->src;
+    float E;
+    if (src->type == SPICE_FUNC_SIN) {
+        SpiceSinParams *params = &src->params.sin;
+        E = params->vo + params->va * exp(-params->a * (t - params->td)) * sinf(2.0f * M_PI * params->fo * (t - params->td) + params->phase / 360.0f);
+    } else if (src->type == SPICE_FUNC_PULSE) {
+        SpicePulseParams *params = &src->params.pulse;
+        //TODO: implement pulse
+    } else if (src->type == SPICE_FUNC_DC) {
+        E = src->params.dc_value;
+    } else {
+        fprintf("vsrc_stamp: unknown source type %d\n", src->type);
+        E = 0.0f;
+        // something went wrong if we're here
+    }
+
     //printf("vsrc_stamp: E=%.6g\n", E);
-    int   n1 = s->n1, n2 = s->n2, ni = s->ni;
+    int n1 = s->n1, n2 = s->n2, ni = s->ni;
 
     if (n1 != -1) {
         Gm[n1][ni] += 1.0f;
@@ -42,7 +57,22 @@ void vsrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
 void isrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
     // simple
     ISrc *s = &c->u.isrc;
-    float Ieq = s->current(t);
+    TransientSource *src = s->src;
+    float Ieq;
+    if (src->type == SPICE_FUNC_SIN) {
+        SpiceSinParams *params = &src->params.sin;
+        Ieq = params->vo + params->va * exp(-params->a * (t - params->td)) * sinf(2.0f * M_PI * params->fo * (t - params->td) + params->phase / 360.0f);
+    } else if (src->type == SPICE_FUNC_PULSE) {
+        SpicePulseParams *params = &src->params.pulse;
+        //TODO: implement pulse
+    } else if (src->type == SPICE_FUNC_DC) {
+        Ieq = src->params.dc_value;
+    } else {
+        fprintf("vsrc_stamp: unknown source type %d\n", src->type);
+        Ieq = 0.0f;
+        // something went wrong if we're here
+    }
+
     int   n1 = s->n1, n2 = s->n2;
 
     if (n1 != -1) I[n1] += Ieq;

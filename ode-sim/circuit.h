@@ -23,11 +23,11 @@ extern float t;
 // sources
 typedef struct { 
     int n1, n2, ni;             // VSrc has an internal node
-    float (*voltage)(float); 
+    struct TransientSource *src;
 } VSrc;   
 typedef struct { 
     int n1, n2;
-    float (*current)(float); 
+    struct TransientSource *src;
 } ISrc;
 // dependent sources
 typedef struct { 
@@ -106,6 +106,40 @@ extern Component comps[MAX_COMPS];
 extern int       ncomps; // number of components in the circuit
 extern int       nnodes; // number of nodes in the circuit
 
+typedef struct {
+    double v0;
+    double v1;
+    double td;
+    double tr;
+    double tf;
+    double pw;
+    double per;
+} SpicePulseParams;
+
+typedef struct {
+    double vo;
+    double va;
+    double fo;
+    double td;
+    double a;
+    double phase;
+} SpiceSinParams;
+
+typedef enum {
+    SPICE_FUNC_PULSE,
+    SPICE_FUNC_SIN,
+    SPICE_FUNC_DC
+} SpiceFuncType;
+
+typedef struct {
+    SpiceFuncType type;
+    union {
+        SpicePulseParams pulse;
+        SpiceSinParams sin;
+        double dc_value;
+    } params;
+} TransientSource;
+
 // stamper and solver
 void clear_system(void);
 void solve_system(int n);
@@ -141,16 +175,16 @@ void pmos_update(Component *c);
 
 
 // registration & top‑level
-void add_vsrc(int n1, int n2, int ni, float (*volt)(float));
-void add_isrc(int n1, int n2, float (*curr)(float));
+void add_vsrc(int n1, int n2, int ni, TransientSource *src);
+void add_isrc(int n1, int n2, TransientSource *src);
 void add_vcvs(int n1, int n2, int np, int nn, int ni, float A);
 void add_vccs(int n1, int n2, int np, int nn, float A);
 void add_ccvs(int n1, int n2, int np, int nn, int ni, float A);
 void add_cccs(int n1, int n2, int np, int nn, float A);
 
 void add_res (int n1, int n2, float R);
-void add_cap (int n1, int n2, float C, float dt);
-void add_ind (int n1, int n2, float L, float dt);
+void add_cap (int n1, int n2, float C, float dt, float v0);
+void add_ind (int n1, int n2, float L, float dt, float i0);
 void add_diode(int n1, int n2, float Is, float Vt);
 void add_nmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
 void add_pmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
