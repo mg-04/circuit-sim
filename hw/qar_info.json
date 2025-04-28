@@ -1,0 +1,7 @@
+{
+	"common_dir" : "/homes/user/stud/spring24/asy2130/embedded-labs/lab3/lab3-hw/",
+	"acds_version" : "Version 21.1.0",
+	"platform" : "linux",
+	"os" : "Red Hat",
+	"qpf" : "soc_system.qpf"
+}
