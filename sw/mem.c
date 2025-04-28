@@ -6,16 +6,19 @@
 #include <unistd.h>
 #include <stdint.h>
 
-#define FPGA_AXI_BASE 0x00000000
+#define FPGA_AXI_BASE 0xC0000000
 #define FPGA_AXI_SPAN 0x00020000
 
 void *h2p_virtual_base;
 volatile unsigned int *axi_pio_ptr = NULL;
 volatile unsigned int *axi_pio_read_ptr = NULL;
 
-int main() {
+int main(int argc, char **argv) {
 	int fd;
 	void *virtual_base;
+	int value;
+	int idx;
+	int read_bool;
 
 	fd = open("/dev/mem", O_RDWR | O_SYNC);
 	if (fd == -1) {
@@ -29,9 +32,21 @@ int main() {
 		perror("mmap");
 		exit(1);
 	}
+	
+	if (argc == 4) {
+		read_bool = atoi(argv[1]);
+		idx = atoi(argv[2]);
+		value = atoi(argv[3]);
+	}
 
 	uint32_t *ptr = (uint32_t *) virtual_base;
-	printf("Value of the first 32 bits in hex: 0x%08x\n", *ptr);
+	if (read_bool) {
+		printf("Value of the int at %d index in hex: 0x%08x\n", idx,  ptr[idx]);
+	} else {
+		ptr[idx] = value;
+	}
+
+	
 
 	if (munmap(virtual_base, FPGA_AXI_SPAN) == -1) {
 		perror("munmap");
