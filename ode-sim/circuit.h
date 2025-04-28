@@ -7,14 +7,21 @@
 #include <stdlib.h>
 #include <math.h>
 
-#define MAT_SIZE     50    // maximum number of nodes
-#define MAX_COMPS    100   // maximum number of components
-#define MAX_NR_ITER  20
-#define NR_TOL       1e-4f
-#define DV_MAX          100.0f
+#ifdef __cplusplus
+extern "C" {
+#endif
 
+#define MAT_SIZE     128    // maximum number of nodes
+#define MAX_COMPS    100   // maximum number of components
+
+#define MAX_NR_ITER 20
+#define NR_TOL      1e-4f
+#define DV_MAX      100.0f
+#define VT_DEFAULT 0.025875f
+
+#define PRINT_LIN   0
 #define PRINT_NL    0
-#define PRINT_MAT  0
+#define PRINT_MAT   0
 
 // — Global nodal matrix and RHS —
 extern float G[MAT_SIZE][MAT_SIZE];
@@ -22,15 +29,49 @@ extern float Ivec[MAT_SIZE];
 extern float v[MAT_SIZE], v_prev[MAT_SIZE];
 extern float t;
 
+typedef struct {
+    double v0;
+    double v1;
+    double td;
+    double tr;
+    double tf;
+    double pw;
+    double per;
+} SpicePulseParams;
+
+typedef struct {
+    double vo;
+    double va;
+    double fo;
+    double td;
+    double a;
+    double phase;
+} SpiceSinParams;
+
+typedef enum {
+    SPICE_FUNC_PULSE,
+    SPICE_FUNC_SIN,
+    SPICE_FUNC_DC
+} SpiceFuncType;
+
+typedef struct {
+    SpiceFuncType type;
+    union {
+        SpicePulseParams pulse;
+        SpiceSinParams sin;
+        double dc_value;
+    } params;
+} TransientSource;
+
 // — Component data types —
 // sources
 typedef struct { 
     int n1, n2, ni;             // VSrc has an internal node
-    float (*voltage)(float); 
+    TransientSource *src;
 } VSrc;   
 typedef struct { 
     int n1, n2;
-    float (*current)(float); 
+    TransientSource *src;
 } ISrc;
 // dependent sources
 typedef struct { 
@@ -82,9 +123,9 @@ typedef struct {
 } Pmos;
 
 // generic component structure
-typedef enum { STA_T, LIN_T, NL_T } DevType;
+typedef enum { STA_T, LIN_T, NL_T } CompType;
 typedef struct Component {
-    DevType type;
+    CompType type;
     void (*stamp_lin)(struct Component*, float[][MAT_SIZE], float[]);
     void (*stamp_nl) (struct Component*, float[][MAT_SIZE], float[]);
     void (*update)   (struct Component*);
@@ -111,6 +152,8 @@ extern int       nnodes; // number of nodes in the circuit
 
 // stamper and solver
 void clear_system(void);
+void clear_system_sta(void);
+void stamp_static(void);
 void solve_system(int n);
 void update_all(float t);
 
@@ -144,21 +187,25 @@ void pmos_update(Component *c);
 
 
 // registration & top‑level
-void add_vsrc(int n1, int n2, int ni, float (*volt)(float));
-void add_isrc(int n1, int n2, float (*curr)(float));
+void add_vsrc(int n1, int n2, int ni, TransientSource *src);
+void add_isrc(int n1, int n2, TransientSource *src);
 void add_vcvs(int n1, int n2, int np, int nn, int ni, float A);
 void add_vccs(int n1, int n2, int np, int nn, float A);
 void add_ccvs(int n1, int n2, int np, int nn, int ni, float A);
 void add_cccs(int n1, int n2, int np, int nn, float A);
 
 void add_res (int n1, int n2, float R);
-void add_cap (int n1, int n2, float C, float dt);
-void add_ind (int n1, int n2, float L, float dt);
+void add_cap (int n1, int n2, float C, float dt, float v0);
+void add_ind (int n1, int n2, float L, float dt, float i0);
 void add_diode(int n1, int n2, float Is, float Vt);
 void add_nmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
 void add_pmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
 
 void add_not(int vin, int vout, int vDD);
 void add_nand(int vina, int vinb, int vout, int vn, int vDD);
+
+#ifdef __cplusplus
+} // extern "C"
+#endif
 
 #endif // CIRCUIT_H
