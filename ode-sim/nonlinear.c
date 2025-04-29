@@ -37,37 +37,37 @@ void dio_update(Component *c) {
 void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     Nmos *m = &c->u.nmos;
     int ng = m->ng, nd = m->nd, ns = m->ns;
-    float beta = m->beta, VT = m->Vt;
+    float beta = m->beta, VT = m->Vt, lambda = m->lambda;
 
     // 1) Read last iteration's voltages
     float Vgs = m->vgs_prev;
     float Vds = m->vds_prev;
 
-    // 2) Compute Ids and small‑signal gains g_d = ∂Ids/∂Vds, g_g = ∂Ids/∂Vgs
-    float Ids, g_d, g_g;
+    // 2) Compute Ids and small‑signal gains g_d = ∂Ids/∂Vds, g_m = ∂Ids/∂Vgs
+    float Ids, g_d, g_m;
     if (Vgs <= VT) {
         // cutoff
         Ids = 1e-8f * Vds; // small cutoff current
         g_d = 1e-8f;
-        g_g = 0.0f;
+        g_m = 0.0f;
     }
     else {
         float Vov = Vgs - m->Vt;
         if (Vds < Vov) {
             // triode
-            Ids = m->beta*(Vds*Vov - 0.5f*Vds*Vds);
-            g_d       = m->beta*(Vov - Vds);
-            g_g       = m->beta*Vds;
+            Ids = beta * (Vds*Vov - 0.5f*Vds*Vds);
+            g_d = beta * (Vov - Vds);
+            g_m = beta * Vds;
         } else {
             // saturation w/ λ
-            Ids = 0.5f*m->beta*Vov*Vov*(1 + m->lambda*Vds);
-            g_d       = 0.5f*m->beta*Vov*Vov*m->lambda;
-            g_g       = m->beta*Vov*(1 + m->lambda*Vds);
+            Ids = 0.5f * beta * Vov*Vov * (1 + lambda*Vds);
+            g_d = 0.5f * beta * Vov*Vov * lambda;
+            g_m = beta * Vov * (1 + lambda*Vds);
         }
     }
     // 3) Companion current source offset:
-    //    Ieq = Ids_prev - g_d*Vds_prev - g_g*Vgs_prev
-    float Ieq = Ids - g_d * Vds - g_g * Vgs;
+    //    Ieq = Ids_prev - g_d*Vds_prev - g_m*Vgs_prev
+    float Ieq = Ids - g_d * Vds - g_m * Vgs;
 
     // 4) Stamp the “resistor” part g_d between drain↔source
     if (nd != -1) {
@@ -79,18 +79,18 @@ void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
         if (nd != -1) Gm[ns][nd] -=  g_d;
     }
 
-    // 5) Stamp the transconductance g_g as a controlled source:
-    //    current g_g*(Vg−Vs) flowing from drain→source
+    // 5) Stamp the transconductance g_m as a controlled source:
+    //    current g_m*(Vg−Vs) flowing from drain→source
     if (ng != -1) {
-        // injection at drain: −g_g·Vg + g_g·Vs
+        // injection at drain: −g_m·Vg + g_m·Vs
         if (nd != -1) {
-            Gm[nd][ng] += g_g;
-            if (ns != -1) Gm[nd][ns] +=  -g_g;
+            Gm[nd][ng] += g_m;
+            if (ns != -1) Gm[nd][ns] +=  -g_m;
         }
-        // injection at source: +g_g·Vg − g_g·Vs
+        // injection at source: +g_m·Vg − g_m·Vs
         if (ns != -1) {
-            Gm[ns][ng] +=  -g_g;
-            Gm[ns][ns] += +g_g;
+            Gm[ns][ng] +=  -g_m;
+            Gm[ns][ns] += +g_m;
         }
     }
 
@@ -98,7 +98,7 @@ void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     if (nd != -1) I[nd] -= Ieq;
     if (ns != -1) I[ns] += Ieq;
     if (PRINT_NL)
-        printf("nmos_stamp_nl: vds=%.6g vgs=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n", m->vds_prev, m->vgs_prev,  Ids, g_g, g_d, Ieq);
+        printf("nmos_stamp_nl: vds=%.6g vgs=%.6g Ids=%.6g, g_m=%.6g g_d=%.6g Ieq=%.6g\n", m->vds_prev, m->vgs_prev,  Ids, g_m, g_d, Ieq);
 }
 
 // — NMOS update: grab the new operating point voltages —
@@ -140,29 +140,29 @@ void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     float Vsd = m->vsd_prev;
 
     // 2) piecewise Ids, small‐signal gains
-    float Ids, g_d, g_g;
+    float Ids, g_d, g_m;
     if (Vsg <= VT) {
         // cutoff
         Ids = 1e-8f * Vsd; // small cutoff current
         g_d = 1e-8f;
-        g_g = 0.0f;
+        g_m = 0.0f;
     } else {
         float Vov = Vsg - VT;
         if (Vsd < Vov) {
             // triode
             Ids = beta * (Vsd*Vov - 0.5f*Vsd*Vsd);
             g_d = beta * (Vov - Vsd);
-            g_g = beta * Vsd;
+            g_m = beta * Vsd;
         } else {
             // saturation w/ λ
             Ids = 0.5f * beta * Vov*Vov * (1 + lambda*Vsd);
             g_d = 0.5f * beta * Vov*Vov * lambda;
-            g_g = beta * Vov * (1 + lambda*Vsd);
+            g_m = beta * Vov * (1 + lambda*Vsd);
         }
     }
 
-    // 3) companion current offset: Ieq = Ids - g_d*Vsd - g_g*Vsg
-    float Ieq = Ids - g_d*Vsd - g_g*Vsg;
+    // 3) companion current offset: Ieq = Ids - g_d*Vsd - g_m*Vsg
+    float Ieq = Ids - g_d*Vsd - g_m*Vsg;
 
     // 4) stamp g_d resistor between D↔S
     if (nd != -1) {
@@ -174,18 +174,18 @@ void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
         if (nd != -1) Gm[ns][nd] -=  g_d;
     }
 
-    // 5) stamp transconductance g_g*(Vsg) as a ctrl source from S→D
-    //    (i = g_g*(Vs - Vg), flows source→drain)
+    // 5) stamp transconductance g_m*(Vsg) as a ctrl source from S→D
+    //    (i = g_m*(Vs - Vg), flows source→drain)
     if (ng != -1) {
-        // injection at drain: +i = +(-g_g*Vg + g_g*Vs)
+        // injection at drain: +i = +(-g_m*Vg + g_m*Vs)
         if (nd != -1) {
-            Gm[nd][ng] += g_g;
-            if (ns != -1) Gm[nd][ns] +=  -g_g;
+            Gm[nd][ng] += g_m;
+            if (ns != -1) Gm[nd][ns] +=  -g_m;
         }
-        // injection at source: -i = +(g_g*Vg - g_g*Vs)
+        // injection at source: -i = +(g_m*Vg - g_m*Vs)
         if (ns != -1) {
-            Gm[ns][ng] +=  -g_g;
-            Gm[ns][ns] += +g_g;
+            Gm[ns][ng] +=  -g_m;
+            Gm[ns][ns] += +g_m;
         }
     }
 
@@ -195,8 +195,8 @@ void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
     if (ns != -1) I[ns] -= Ieq;
 
     if (PRINT_NL)
-        printf("pmos_stamp_nl: Vsd=%.6g Vsg=%.6g Ids=%.6g, g_g=%.6g g_d=%.6g Ieq=%.6g\n",
-            Vsd, Vsg, Ids, g_g, g_d, Ieq);
+        printf("pmos_stamp_nl: Vsd=%.6g Vsg=%.6g Ids=%.6g, g_m=%.6g g_d=%.6g Ieq=%.6g\n",
+            Vsd, Vsg, Ids, g_m, g_d, Ieq);
 }
 
 // — PMOS update: read new voltages, step‑limit, store Vsg/Vsd —

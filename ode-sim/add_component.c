@@ -93,14 +93,13 @@ void add_pmos(int ng,int nd, int ns, float beta, float Vt, float lambda) {
 }
 
 void add_not(int vin, int vout, int vDD) {
-    add_nmos(vin, vout, -1, 0.02f, 1.5f, 100.000);
-    add_pmos(vin, vout, vDD, 0.02f, 1.5f, 100.000);
-    printf("1\n");
+    add_nmos(vin, vout, -1, 0.02f, 1.5f, 0.01f);
+    add_pmos(vin, vout, vDD, 0.02f, 1.5f, 0.01f);
 }
 
 void add_nand(int vina, int vinb, int vout, int vn, int vDD) {
-    add_nmos(vina, vout, vn, 0.02f, 1.5f, 100.000);
-    add_nmos(vinb, vn, -1, 0.02f, 1.5f, 100.000);
-    add_pmos(vina, vout, vDD, 0.02f, 1.5f, 100.000);
-    add_pmos(vinb, vout, vDD, 0.02f, 1.5f, 100.000);
+    add_nmos(vina, vout, vn, 0.02f, 1.5f, 0.01f);
+    add_nmos(vinb, vn, -1, 0.02f, 1.5f, 0.01f);
+    add_pmos(vina, vout, vDD, 0.02f, 1.5f, 0.01f);
+    add_pmos(vinb, vout, vDD, 0.02f, 1.5f, 0.01f);
 }

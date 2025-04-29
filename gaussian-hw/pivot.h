@@ -1,7 +1,8 @@
+#include "math.h"
+
 typedef struct {
     // inputs
     int   k;          // pivot column
-    int   n;          // number of rows
 
     // outputs / state regs
     int   pivot;      
@@ -9,7 +10,7 @@ typedef struct {
     int  pivot_error;
 
     // internal regs
-    int   i;          
+    int   current_row;          // current row
     float max_val;    
 } pivot_finder_t;
 

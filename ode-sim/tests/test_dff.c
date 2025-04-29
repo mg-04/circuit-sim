@@ -7,7 +7,7 @@ float time_step = 1e-6f;
 int nsteps = 10000;
 
 void setup(void) {
-    // Node 0, 1: 
+    // Node 0, 1: vsrc, vsrc'
     add_vsrc(0, -1, 1, dc5);
     // 2, 3, 4 vin, vin'
     add_vsrc(2, -1, 3, square5);
@@ -27,14 +27,13 @@ void setup(void) {
 
     // 17-20: slave NAND internals
     // 21, 22: slave NAND out-in
-
     add_nand(15, 8, 21, 17, 0);
     add_nand(16, 8, 22, 18, 0);
     // 23: 24: slave out, out'
     add_nand(21, 24, 23, 19, 0);
     add_nand(22, 23, 24, 20, 0);
 
-    add_cap(23, -1, 1e-5f, time_step);   // output cap
+    add_cap(23, -1, 1e-7f, time_step);   // output cap
     /*The output cap's charging period must << CLK period. Otherwise it will fail to charge
     This behavior is expected. Falstad yields similar results.
     For our configuration, 1uF is fine, but beyond 2uF, you will see charging issues*/

@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-#define MAT_SIZE     50    // maximum number of nodes
+#define MAT_SIZE     8    // maximum number of nodes
 #define MAX_COMPS    100   // maximum number of components
 #define MAX_NR_ITER  20
 #define NR_TOL       1e-4f

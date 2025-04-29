@@ -31,6 +31,8 @@ void solve_system(int n) {
             fprintf(stderr, "Singular matrix at row %d\n", k);
             exit(1);
         }
+
+
         if (piv != k)
             for (int j = k; j <= n; j++)
                 { float t = A[k][j]; A[k][j] = A[piv][j]; A[piv][j] = t; }
