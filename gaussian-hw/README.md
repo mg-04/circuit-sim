@@ -1,8 +1,14 @@
+# File List
+- `main.c`: test program for each block
+    - `gaussian.h`: define a few constants (mat size) and address decoder
+- Blocks: `pivot.c`, `pivot_swapper.c`, `backsub.c`
+- FP unit: `fp.c`, a dummy Altera FP emulator that returns the results after a predefined number of cycles
+
 # Test: `main.c`
-Simulates hardware blocks cycle-by-cycle, until it's `done`
+Simulates hardware blocks cycle-by-cycle, until it's `done`. Check the results
 ## compilation
 Just run `make` and `./main` will go through all current test cases
-## Test cases
+## Test workflow
 1. Prepare the data structures:
     - `char *memory` is allocated by `malloc()`, with the same data structure on the FPGA. They will store the results from/to the hardware
         - first 128*128*4 bytes: $G$ (input)
