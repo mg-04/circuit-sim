@@ -65,7 +65,7 @@ void backsub_tick(backsub_t *st){
         case SBS_SUB_START:
             st->sub_u->a     = st->sum;
             st->sub_u->b     = st->mul_u->result;
-            printf("sub_u->b: %f\n", st->sub_u->b);
+            //printf("sub_u->b: %f\n", st->sub_u->b);
             st->sub_u->start = 1;
             st->state       = SBS_SUB_WAIT;
             break;
@@ -74,7 +74,7 @@ void backsub_tick(backsub_t *st){
             if (!st->sub_u->result_valid) break;
             st->sub_u->start = 0;
             st->sum         = st->sub_u->result;
-            printf("sub_u->result: %f\n", st->sub_u->result);
+            //printf("sub_u->result: %f\n", st->sub_u->result);
             st->state       = SBS_NEXT_CHECK;
             break;
         
@@ -104,7 +104,7 @@ void backsub_tick(backsub_t *st){
         case SBS_DIV_WAIT:
             if (!st->div_u->result_valid) break;
             st->div_u->start     = 0;
-            printf("div_u->result: %f\n", st->div_u->result);
+            //printf("div_u->result: %f\n", st->div_u->result);
             write_float(get_v(st->i), st->div_u->result);
             st->state = (st->i == 0 ? SBS_DONE : SBS_ROW_DONE);
             break;

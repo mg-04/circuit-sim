@@ -1,4 +1,6 @@
 #include "pivot.h"
+#include "pivot_swapper.h"
+
 #include "backsub.h"
 #include "gaussian.h"
 #include <stdlib.h>
@@ -22,6 +24,18 @@ int ref_pivot(int n, int k, float G[][MAT_SIZE]) {
         exit(1);
     }
     return piv;
+}
+
+// Software reference swap rows k and p
+void ref_swap(int n, int k, int p, float M[][MAT_SIZE], float I[MAT_SIZE]) {
+    for (int j = k; j < n; j++) {
+        float t = M[k][j];
+        M[k][j] = M[p][j];
+        M[p][j] = t;
+    }
+    float t = I[k];
+    I[k] = I[p];
+    I[p] = t;
 }
 
 void ref_backsub(float G[][MAT_SIZE], float I[MAT_SIZE], float v_ref[MAT_SIZE]) {
@@ -87,32 +101,71 @@ int main(void) {
     srand((unsigned)time(NULL));
     memory = malloc(MAT_SIZE * (MAT_SIZE+2) * sizeof(float));
     random_mat_gen();
+
     // copy G to our local solver for validation
     float G[MAT_SIZE][MAT_SIZE];
     float I[MAT_SIZE];
     float v_ref[MAT_SIZE];
     memcpy(G, memory, MAT_SIZE * MAT_SIZE * sizeof(float));
+    memcpy(I, memory + (size_t)MAT_SIZE * MAT_SIZE * sizeof(float), MAT_SIZE * sizeof(float));
     int all_ok = 1;
 
+    // fp unit dummy models
     fp_unit_t fp_sub = {.type= 1, .latency = 3};
     fp_unit_t fp_mul = {.type=2, .latency = 3};
     fp_unit_t fp_div = {.type=3, .latency = 6};
     
-
-    // 2) for each pivot column k, run the hardware finder
+    // for each pivot column k, run the hardware finder and swapper
     for (int k = 0; k < MAT_SIZE; k++) {
+        printf("-----Pivot finder check for k=%d-----\n", k);
         pivot_finder_t pf;
         pivot_finder_init(&pf, k);
 
+        // find pivot from hw
         while (!pf.pivot_done) {
             pivot_finder_tick(&pf);
         }
 
+        // find pivot from software
         int sw = ref_pivot(MAT_SIZE, k, G);
+
+        // compare results
         printf("k=%d, hw_pivot=%2d, sw_pivot=%2d%s\n",
                k, pf.pivot, sw,
                (pf.pivot==sw ? "" : "  <<< MISMATCH!"));
         if (pf.pivot != sw) all_ok = 0;
+
+        printf("-----Pivot swapper check for k=%d-----\n", k);
+        pivot_swapper_t ps;
+        pivot_swapper_init(&ps, k, MAT_SIZE, pf.pivot);
+        while (!ps.pivot_swap_done) {
+            pivot_swapper_tick(&ps);
+        }
+        // Software swap reference
+        ref_swap(MAT_SIZE, k, sw, G, I);
+        /*
+        printf("ref:\n");
+        print_matrix(G, I, MAT_SIZE);
+        printf("hw:\n");
+        print_matrix((float **)memory, (float *)(memory + (size_t)MAT_SIZE * MAT_SIZE * sizeof(float)), MAT_SIZE);
+        */
+
+        // Compare rows after swap
+        for (int j = 0; j < MAT_SIZE; j++) {
+            float v1 = read_float(get_G(k, j));
+            float v2 = G[k][j];
+            if (fabsf(v1 - v2) > EPSILON) {
+                printf("Row swap mismatch at k=%d, j=%d: hw=%.6f ref=%.6f\n", k, j, v1, v2);
+                all_ok = 0;
+            }
+            // check swapped pivot row too
+            float u1 = read_float(get_G(pf.pivot, j));
+            float u2 = G[pf.pivot][j];
+            if (fabsf(u1 - u2) > EPSILON) {
+                printf("Row swap mismatch at pivot=%d, j=%d: hw=%.6f ref=%.6f\n", pf.pivot, j, u1, u2);
+                all_ok = 0;
+            }
+        }
     }
 
     if (all_ok)
@@ -122,22 +175,25 @@ int main(void) {
 
 
     // back sub tester
+    // reset memory to a random upper-triangular matrix
     random_upper_triangular();
     size_t I_base_bytes = (size_t)MAT_SIZE * (MAT_SIZE) * sizeof(float);
     size_t v_base_bytes = (size_t)MAT_SIZE * (MAT_SIZE+1) * sizeof(float);
     memcpy(G, memory, MAT_SIZE * MAT_SIZE * sizeof(float));
     memcpy(I, memory + I_base_bytes, MAT_SIZE * sizeof(float));
     memset(memory + v_base_bytes, 0, MAT_SIZE * sizeof(float));
-    ref_backsub(G, I, v_ref);
 
-    // 4) run hardware back-sub simulator
+    // run hardware back-sub simulator
     backsub_t bs;
     backsub_init(&bs, MAT_SIZE, &fp_sub, &fp_mul, &fp_div);
     while (!bs.backsub_done) {
         backsub_tick(&bs);
     }
 
-    // 5) compare results
+    // run software back-sub
+    ref_backsub(G, I, v_ref);
+
+    // compare results
     for (int i = 0; i < MAT_SIZE; i++) {
         float diff = fabsf(v_ref[i] - read_float(get_v(i)));
         if (diff > EPSILON) {
@@ -150,7 +206,7 @@ int main(void) {
         printf("Back-substitution passed on random upper-triangular test.\n");
         return EXIT_SUCCESS;
     } else {
-        printf("Back-substitution FAILED.\n");
+        printf("Some tests FAILED.\n");
         return EXIT_FAILURE;
     }
 }
