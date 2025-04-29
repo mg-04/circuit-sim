@@ -1,6 +1,8 @@
+// pivot.h
+#pragma once
+
 #include "math.h"
 
-// pivot.h
 typedef enum {
     PF_INIT,
     PF_READ_DIAG,

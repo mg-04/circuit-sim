@@ -1,3 +1,4 @@
+#pragma once
 #include "gaussian.h"
 
 // FSM states for G-row + RHS swapping

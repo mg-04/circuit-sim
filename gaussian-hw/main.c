@@ -1,6 +1,6 @@
 #include "pivot.h"
 #include "pivot_swapper.h"
-
+#include "inner.h"
 #include "backsub.h"
 #include "gaussian.h"
 #include <stdlib.h>
@@ -36,6 +36,15 @@ void ref_swap(int n, int k, int p, float M[][MAT_SIZE], float I[MAT_SIZE]) {
     float t = I[k];
     I[k] = I[p];
     I[p] = t;
+}
+
+void ref_inner(int k, float G[][MAT_SIZE], float I[MAT_SIZE], float v_ref[MAT_SIZE]) {
+    for (int i = k+1; i < MAT_SIZE; i++) {
+        float m = G[i][k] / G[k][k];
+        for (int j = k; j <= MAT_SIZE; j++)
+            G[i][j] -= m * G[k][j];
+        I[i] -= m * I[k];
+    }
 }
 
 void ref_backsub(float G[][MAT_SIZE], float I[MAT_SIZE], float v_ref[MAT_SIZE]) {
@@ -163,6 +172,33 @@ int main(void) {
             float u2 = G[pf.pivot][j];
             if (fabsf(u1 - u2) > EPSILON) {
                 printf("Row swap mismatch at pivot=%d, j=%d: hw=%.6f ref=%.6f\n", pf.pivot, j, u1, u2);
+                all_ok = 0;
+            }
+        }
+
+        // do an inner loop iteration
+        printf("-----Inner loop check for k=%d-----\n", k);
+        elimination_t el;
+        elim_init(&el, MAT_SIZE, k, &fp_div, &fp_mul, &fp_sub);
+        while(!el.done) {
+            elim_tick(&el);
+        }
+        // run software inner loop
+        ref_inner(k, G, I, v_ref);
+        // compare rows and rhs
+        for (int i = 0; i < MAT_SIZE; i++){
+            for (int j = 0; j < MAT_SIZE; j++){
+                float v1 = read_float(get_G(i, j));
+                float v2 = G[i][j];
+                if (fabsf(v1 - v2) > EPSILON) {
+                    printf("Inner loop mismatch at i=%d, j=%d: hw=%.6f ref=%.6f\n", i, j, v1, v2);
+                    all_ok = 0;
+                }
+            }
+            float i1 = read_float(get_I(i));
+            float i2 = I[i];
+            if (fabsf(i1 - i2) > EPSILON) {
+                printf("Inner loop mismatch at I[%d]: hw=%.6f ref=%.6f\n", i, i1, i2);
                 all_ok = 0;
             }
         }

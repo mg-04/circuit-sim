@@ -1,3 +1,7 @@
+// gaussian.h
+#ifndef GAUSSIAN_H
+#define GAUSSIAN_H
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,3 +20,5 @@ void *get_I(int i);
 void *get_v(int i);
 float read_float(void *addr);
 void write_float(void *addr, float val);
+
+#endif

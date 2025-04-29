@@ -25,8 +25,7 @@ Just run `make` and `./main` will go through all current test cases
     - For now, the memories are reset. The program generates an upper-triangular matrix
 
 # 1. Pivot finder `pivot.c`
-Currently no state machine. Each cycle examines a matrix entry
-- Currently memory R/W to register are instant; TODO: fix that
+State machine simulating memory R/W
 
 # 2. Pivot swapper `pivot_swapper.c`
 State machine controls memory read write
@@ -38,7 +37,6 @@ TODO
 - Probably need FP units from block 4
 
 # 4. Back substitution `backsub.c`
-State machine to control nested loops and FP units
+State machine to control nested loops, FP units, and memory access
 - Dummy FP units declared in `fp.c`. Spits out the result after a predefined cycles
-- Memory R/W assumed to be instant. TODO: fix it
 - Floating point exceptions not perfectly handled. TODO: fix it

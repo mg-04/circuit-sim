@@ -1,3 +1,4 @@
+#pragma once
 #define MAX_FP_LATENCY  6  
 
 typedef struct {

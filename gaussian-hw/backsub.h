@@ -1,6 +1,9 @@
-// backsub.h
+//backsub.h
 #pragma once
 #include "fp.h"
+#include "gaussian.h"
+
+
 
 typedef enum {
     SBS_INIT_READ_I,    // 1) read I[i]
