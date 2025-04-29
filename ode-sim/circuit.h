@@ -22,6 +22,40 @@ extern float Ivec[MAT_SIZE];
 extern float v[MAT_SIZE], v_prev[MAT_SIZE];
 extern float t;
 
+typedef struct {
+    double v0;
+    double v1;
+    double td;
+    double tr;
+    double tf;
+    double pw;
+    double per;
+} SpicePulseParams;
+
+typedef struct {
+    double vo;
+    double va;
+    double fo;
+    double td;
+    double a;
+    double phase;
+} SpiceSinParams;
+
+typedef enum {
+    SPICE_FUNC_PULSE,
+    SPICE_FUNC_SIN,
+    SPICE_FUNC_DC
+} SpiceFuncType;
+
+typedef struct {
+    SpiceFuncType type;
+    union {
+        SpicePulseParams pulse;
+        SpiceSinParams sin;
+        double dc_value;
+    } params;
+} TransientSource;
+
 // — Component data types —
 // sources
 typedef struct { 
@@ -108,40 +142,6 @@ typedef struct Component {
 extern Component comps[MAX_COMPS];
 extern int       ncomps; // number of components in the circuit
 extern int       nnodes; // number of nodes in the circuit
-
-typedef struct {
-    double v0;
-    double v1;
-    double td;
-    double tr;
-    double tf;
-    double pw;
-    double per;
-} SpicePulseParams;
-
-typedef struct {
-    double vo;
-    double va;
-    double fo;
-    double td;
-    double a;
-    double phase;
-} SpiceSinParams;
-
-typedef enum {
-    SPICE_FUNC_PULSE,
-    SPICE_FUNC_SIN,
-    SPICE_FUNC_DC
-} SpiceFuncType;
-
-typedef struct {
-    SpiceFuncType type;
-    union {
-        SpicePulseParams pulse;
-        SpiceSinParams sin;
-        double dc_value;
-    } params;
-} TransientSource;
 
 // stamper and solver
 void clear_system(void);

@@ -27,7 +27,7 @@ float two_tone(float t) {
          + sinf(2.0f * M_PI * 10000.0f * t);
 }
 
-std::vector<Component> components;
+std::vector<std::tuple<int, int, TransientSource*>> vsrc_list;
 
 float convertSPICENumToFloat(std::string input) {
     // dictionary corresponds between suffix and exponent
@@ -91,22 +91,21 @@ void parseLine(const std::string& line) {
     if (tokens[0][0] == 'V' || tokens[0][0] == 'I') {
         // voltage source: Vname N+ N- DCValue
         // first case is DC
-        TransientSource result;
+        SpiceFuncType source_type;
         std::stringstream ss(line);
         std::string token;
+        bool is_vsrc = tokens[0][0] == 'V';
 
         std::string source_name;
         if (!(ss >> source_name) || source_name.empty()) {
             throw std::runtime_error("Source name is empty or invalid.");
         }
 
-        // 2. Read Nodes (consume them, assume at least 2 nodes)
         std::string node1, node2;
         if (!(ss >> node1 >> node2)) {
             throw std::runtime_error("Could not read source nodes for " + source_name);
         }
 
-        // 3. Identify Function Type or DC value
         if (!(ss >> token)) {
             throw std::runtime_error("Could not read transient function or DC value for " + source_name);
         }
@@ -114,11 +113,9 @@ void parseLine(const std::string& line) {
         std::string upper_token = token;
         std::transform(upper_token.begin(), upper_token.end(), upper_token.begin(), ::toupper);
 
-        std::string source_type;
-
         // Check for explicit DC keyword
         if (upper_token == "DC") {
-            source_type = "DC";
+            source_type = SPICE_FUNC_DC;
             if (!(ss >> token)) {
                 throw std::runtime_error("Expected DC value after 'DC' keyword for " + source_name);
             }
@@ -128,26 +125,36 @@ void parseLine(const std::string& line) {
                 dc_source_ptr->type = SPICE_FUNC_DC;
                 dc_source_ptr->params.dc_value = convertSPICENumToFloat(token);
 
-                VSrc* vsrc = new VSrc();
-                vsrc->n1 = std::stoi(node1);
-                vsrc->n2 = std::stoi(node2);
-                vsrc->ni = 0; // Will need to be reassigned later when we know how many nodes we have
-                vsrc->src = dc_source_ptr.release();
+                if (!is_vsrc) {
+                    add_isrc(std::stoi(node1), std::stoi(node2), dc_source_ptr.release());
+                    nnodes++;
+                } else {
+                    vsrc_list.push_back({std::stoi(node1), std::stoi(node2), dc_source_ptr.release()});
+                }
+
             } catch (const std::exception& e) {
                 throw std::runtime_error("Expected DC value after 'DC' keyword for " + source_name + ": " + e.what());
             }
         }
         // Check for transient function keywords
-        else if (upper_token == "PULSE") result.type = SPICE_FUNC_PULSE;
-        else if (upper_token == "SIN") result.type = SPICE_FUNC_SIN;
+        else if (upper_token == "PULSE") source_type = SPICE_FUNC_PULSE;
+        else if (upper_token == "SIN") source_type = SPICE_FUNC_SIN;
         else {
             // Not a keyword, assume it's an implicit DC value
-            result.type = SPICE_FUNC_DC;
+            source_type = SPICE_FUNC_DC;
             try {
+                float value = convertSPICENumToFloat(token);
+                int n1 = std::stoi(node1);
+                int n2 = std::stoi(node2);
                 auto dc_source = std::make_unique<TransientSource>();
                 dc_source->type = SPICE_FUNC_DC;
-                dc_source->params.dc_value = static_cast<double>(convertSPICENumToFloat(token));
-                add_vsrc(std::stoi(node1), std::stoi(node2), 0, dc_source.release());
+                dc_source->params.dc_value = value;
+                if (!is_vsrc) {
+                    add_isrc(n1, n2, dc_source.release());
+                    nnodes++;
+                } else {
+                    vsrc_list.push_back({n1, n2, dc_source.release()});
+                }
             } catch (const std::exception& e) {
                 throw std::runtime_error("Expected function keyword or DC value, got '" + token + "' for " + source_name + ": " + e.what());    
             } catch (const std::exception& e) {
@@ -155,17 +162,15 @@ void parseLine(const std::string& line) {
             }
         }
 
-        // 4. Extract and Parse Parameters if it's not DC
-        if (result.type != SPICE_FUNC_DC) {
+        if (source_type != SPICE_FUNC_DC) {
             // Get the rest of the line containing parameters
             std::string params_str;
             std::getline(ss, params_str);
 
-            // Trim leading/trailing whitespace and optional parentheses
             size_t first = params_str.find_first_not_of(" \t(");
             size_t last = params_str.find_last_not_of(" \t)");
             if (first == std::string::npos || last == std::string::npos) {
-                params_str = ""; // Empty parameter list
+                params_str = "";
             } else {
                 params_str = params_str.substr(first, (last - first + 1));
             }
@@ -173,69 +178,54 @@ void parseLine(const std::string& line) {
 
             std::stringstream param_ss(params_str);
             std::string param_token;
-            std::vector<double> values;
+            std::vector<float> values;
 
             try {
                 // Read all parameter tokens into a temporary vector
                 while (param_ss >> param_token) {
-                    values.push_back(parse_value_with_unit(param_token));
+                    values.push_back(convertSPICENumToFloat(param_token));
                 }
-
+                auto source_ptr = std::make_unique<TransientSource>();
                 // Assign parameters based on type and expected count
-                switch (result.type) {
-                    case SourceType::PULSE:
+                switch (source_type) {
+                    case SPICE_FUNC_PULSE:
                         if (values.size() == 7) {
-                            result.parameters = PulseParams{values[0], values[1], values[2], values[3], values[4], values[5], values[6]};
-                        } else { throw std::runtime_error("Expected 7 parameters for PULSE, got " + std::to_string(values.size())); }
-                        break;
-                    case SourceType::SIN:
-                        if (values.size() == 6) {
-                            result.parameters = SinParams{values[0], values[1], values[2], values[3], values[4], values[5]};
-                        } else if (values.size() == 5) { // Handle optional PHI (defaults to 0)
-                            result.parameters = SinParams{values[0], values[1], values[2], values[3], values[4], 0.0};
-                        } else if (values.size() == 4) { // Handle optional THETA, PHI (default 0)
-                            result.parameters = SinParams{values[0], values[1], values[2], values[3], 0.0, 0.0};
-                        } // Add more defaults if needed per specific SPICE variant spec
-                        else { throw std::runtime_error("Expected 4, 5, or 6 parameters for SIN, got " + std::to_string(values.size())); }
-                        break;
-                    case SourceType::EXP:
-                        if (values.size() == 6) {
-                            result.parameters = ExpParams{values[0], values[1], values[2], values[3], values[4], values[5]};
-                        } else { throw std::runtime_error("Expected 6 parameters for EXP, got " + std::to_string(values.size())); }
-                        break;
-                    case SourceType::PWL:
-                        if (values.size() >= 2 && values.size() % 2 == 0) {
-                            PwlParams pwl_params;
-                            for (size_t i = 0; i < values.size(); i += 2) {
-                                pwl_params.points.push_back({values[i], values[i+1]});
-                                // Basic check for time monotonicity (optional)
-                                // if (i >= 2 && pwl_params.points.back().time < pwl_params.points[pwl_params.points.size()-2].time) {
-                                //    std::cerr << "Warning: PWL time points not monotonically increasing for " << result.name << std::endl;
-                                //}
+                            source_ptr->params.pulse = SpicePulseParams{values[0], values[1], values[2], values[3], values[4], values[5], values[6]};
+                            source_ptr->type = SPICE_FUNC_PULSE;
+                            if (!is_vsrc) {
+                                add_isrc(std::stoi(node1), std::stoi(node2), source_ptr.release());
+                                nnodes++;
+                            } else {
+                                vsrc_list.push_back({std::stoi(node1), std::stoi(node2), source_ptr.release()});
                             }
-                            result.parameters = pwl_params;
-                        } else { throw std::runtime_error("Expected an even number of parameters (>= 2) for PWL, got " + std::to_string(values.size())); }
+                        } else { throw std::runtime_error("Expected 7 parameters for Pulse, got " + std::to_string(values.size())); }
                         break;
-                    // Add cases for SFFM, AM etc.
+                    case SPICE_FUNC_SIN:
+                        if (values.size() == 6) {
+                            source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], values[3], values[4], values[5]};
+                        } else if (values.size() == 5) { // Handle optional PHI (defaults to 0)
+                            source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], values[3], values[4], 0.0};
+                        } else if (values.size() == 4) { // Handle optional THETA, PHI (default 0)
+                            source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], values[3], 0.0, 0.0};
+                        } // Add more defaults if needed per specific SPICE variant spec
+                        else { throw std::runtime_error("Expected 4, 5, or 6 parameters for Sin, got " + std::to_string(values.size())); }
+                        source_ptr->type = SPICE_FUNC_SIN;
+                        if (!is_vsrc) {
+                            add_isrc(std::stoi(node1), std::stoi(node2), source_ptr.release());
+                            nnodes++;
+                        } else {
+                            vsrc_list.push_back({std::stoi(node1), std::stoi(node2), source_ptr.release()});
+                        }
+                        
+                        break;
                     default:
-                        throw std::logic_error("Internal error: Parameter parsing attempted for non-parameterized type."); // Should not happen
+                        throw std::logic_error("Internal error: Parameter parsing attempted for transient function but failed."); // Should not happen
                 }
             } catch (const std::exception& e) {
-                result.type = SourceType::UNKNOWN; // Reset on error
-                result.error_message = "Error parsing parameters for " + result.name + " (" + upper_token + "): " + e.what();
-                return result;
+                throw std::runtime_error("Error parsing parameters for " + source_name + " (" + upper_token + "): " + e.what());
             }
         }
         
-        add_vsrc()
-    } else if (tokens[0][0] == 'I') {
-        // current source: Iname N+ N- <DC=DCValue>
-        if (tokens.size() != 4) {
-            std::cout << "Error: " << line << std::endl;
-            return;
-        }
-
-        add_isrc()
     } else if (tokens[0][0] == 'R') {
         // resistor: Rname N+ N- Value
         if (tokens.size() != 4) {
@@ -244,6 +234,7 @@ void parseLine(const std::string& line) {
         }
 
         add_res(std::stoi(tokens[1]), std::stoi(tokens[2]), convertSPICENumToFloat(tokens[3]));
+        nnodes++;
     } else if (tokens[0][0] == 'C') {
         // capacitor: Cname N+ N- Value <IC=Initial Condition>
 
@@ -258,6 +249,7 @@ void parseLine(const std::string& line) {
         }
 
         add_cap(std::stoi(tokens[1]), std::stoi(tokens[2]), convertSPICENumToFloat(tokens[3]), 5e-6f, v0);
+        nnodes++;
     } else if (tokens[0][0] == 'L') {
         // inductor: Lname N+ N- Value <IC=Initial Condition>
         if (tokens.size() != 5 && tokens.size() != 4) {
@@ -272,6 +264,7 @@ void parseLine(const std::string& line) {
         }
 
         add_ind(std::stoi(tokens[1]), std::stoi(tokens[2]), convertSPICENumToFloat(tokens[3]), 5e-6f, i0);
+        nnodes++;
     } else {
         // something went wrong!
         std::cout << "Not implemented yet or error: " << line << std::endl;
@@ -282,27 +275,6 @@ void parseLine(const std::string& line) {
 
     //TODO: analysis information
 
-    if (nodes.count(std::stoi(tokens[1])) == 0) {
-        Node *pNode = new Node{std::stoi(tokens[1]), {}};
-        nodes[pNode->getId()] = pNode;
-        pNode->addComponent(*componentPtr);
-        componentPtr->setPositiveNode(pNode);
-    } else {
-        Node *pNode = nodes[std::stoi(tokens[1])];
-        pNode->addComponent(*componentPtr);
-        componentPtr->setPositiveNode(pNode);
-    }
-
-    if (nodes.count(std::stoi(tokens[2])) == 0) {
-        Node *nNode = new Node{std::stoi(tokens[2]), {}};
-        nodes[nNode->getId()] = nNode;
-        nNode->addComponent(*componentPtr);
-        componentPtr->setNegativeNode(nNode);
-    } else {
-        Node *nNode = nodes[std::stoi(tokens[2])];
-        nNode->addComponent(*componentPtr);
-        componentPtr->setNegativeNode(nNode);
-    }
 }
 
 int main(int argc, char **argv) {
@@ -330,8 +302,6 @@ int main(int argc, char **argv) {
     output << "time,vin,vout\n";
 
     std::string line;
-
-
     // skip first line of input file
     std::getline(file, line);
 
@@ -346,14 +316,25 @@ int main(int argc, char **argv) {
         parseLine(line);
     }
 
-    // print the nodes and their components
-    for (const auto& node : nodes) {
-        std::cout << "Node " << node.first << ": ";
-        for (Component component : node.second->getComponents()) {
-            std::cout << component.getName() << " ";
-        }
-        std::cout << std::endl;
+    // add voltage sources to the circuit
+    for (const auto& [n1, n2, src] : vsrc_list) {
+        int ni = nnodes++;
+        add_vsrc(n1, n2, ni, src);
     }
+
+    //TODO: replace with actual data from SPICE
+    float time_step = 5e-6f;
+    int nsteps = 500;
+
+    for (int n = 0; n < nsteps; n++) {
+        t = n * time_step;
+        update_all(t);
+        std::stringstream s;
+        s << t << "," 
+          << v[0] << "," 
+          << v[4] << "\n";
+        output_file << s.str();
+        }
 
     file.close();
     return 0;
