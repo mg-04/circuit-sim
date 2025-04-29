@@ -11,7 +11,8 @@ typedef struct {
 
     // internal regs
     int   current_row;          // current row
-    float max_val;    
+    float max_val;   
+    
 } pivot_finder_t;
 
 void pivot_finder_init(pivot_finder_t *st, int k);
