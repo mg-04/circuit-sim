@@ -11,7 +11,7 @@ INC_DIR = ../ode-sim
 main: main.o pivot.o pivot_swapper.o backsub.o fp.o
 	$(CC) $(CFLAGS) -o $@ $^
 
-main.o: main.c
+main.o: main.c pivot.c pivot.h pivot_swapper.c pivot_swapper.h backsub.c backsub.h fp.c fp.h gaussian.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 pivot.o: pivot.c pivot.h gaussian.h

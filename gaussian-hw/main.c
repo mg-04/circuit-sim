@@ -119,7 +119,7 @@ int main(void) {
     for (int k = 0; k < MAT_SIZE; k++) {
         printf("-----Pivot finder check for k=%d-----\n", k);
         pivot_finder_t pf;
-        pivot_finder_init(&pf, k);
+        pivot_finder_init(&pf, MAT_SIZE, k);
 
         // find pivot from hw
         while (!pf.pivot_done) {
@@ -187,6 +187,7 @@ int main(void) {
     backsub_t bs;
     backsub_init(&bs, MAT_SIZE, &fp_sub, &fp_mul, &fp_div);
     while (!bs.backsub_done) {
+        //printf("tick\n");
         backsub_tick(&bs);
     }
 
