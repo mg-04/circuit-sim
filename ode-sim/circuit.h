@@ -7,7 +7,11 @@
 #include <stdlib.h>
 #include <math.h>
 
-#define MAT_SIZE     8    // maximum number of nodes
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define MAT_SIZE     128    // maximum number of nodes
 #define MAX_COMPS    100   // maximum number of components
 #define MAX_NR_ITER  20
 #define NR_TOL       1e-4f
@@ -60,11 +64,11 @@ typedef struct {
 // sources
 typedef struct { 
     int n1, n2, ni;             // VSrc has an internal node
-    struct TransientSource *src;
+    TransientSource *src;
 } VSrc;   
 typedef struct { 
     int n1, n2;
-    struct TransientSource *src;
+    TransientSource *src;
 } ISrc;
 // dependent sources
 typedef struct { 
@@ -194,5 +198,10 @@ void add_pmos(int ng, int nd, int ns, float beta, float Vt, float lambda);
 
 void add_not(int vin, int vout, int vDD);
 void add_nand(int vina, int vinb, int vout, int vn, int vDD);
+
+
+#ifdef __cplusplus
+} // extern "C"
+#endif
 
 #endif // CIRCUIT_H

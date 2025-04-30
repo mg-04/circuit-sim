@@ -27,12 +27,13 @@ void vsrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
         SpiceSinParams *params = &src->params.sin;
         E = params->vo + params->va * exp(-params->a * (t - params->td)) * sinf(2.0f * M_PI * params->fo * (t - params->td) + params->phase / 360.0f);
     } else if (src->type == SPICE_FUNC_PULSE) {
-        SpicePulseParams *params = &src->params.pulse;
+        printf("vsrc_stamp: pulse not implemented\n");
+        // SpicePulseParams *params = &src->params.pulse;
         //TODO: implement pulse
     } else if (src->type == SPICE_FUNC_DC) {
         E = src->params.dc_value;
     } else {
-        fprintf("vsrc_stamp: unknown source type %d\n", src->type);
+        printf("vsrc_stamp: unknown source type\n");
         E = 0.0f;
         // something went wrong if we're here
     }
@@ -63,12 +64,13 @@ void isrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
         SpiceSinParams *params = &src->params.sin;
         Ieq = params->vo + params->va * exp(-params->a * (t - params->td)) * sinf(2.0f * M_PI * params->fo * (t - params->td) + params->phase / 360.0f);
     } else if (src->type == SPICE_FUNC_PULSE) {
-        SpicePulseParams *params = &src->params.pulse;
+        printf("isrc_stamp: pulse not implemented\n");
+        // SpicePulseParams *params = &src->params.pulse;
         //TODO: implement pulse
     } else if (src->type == SPICE_FUNC_DC) {
         Ieq = src->params.dc_value;
     } else {
-        fprintf("vsrc_stamp: unknown source type %d\n", src->type);
+        printf("vsrc_stamp: unknown source type\n");
         Ieq = 0.0f;
         // something went wrong if we're here
     }

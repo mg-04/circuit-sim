@@ -124,14 +124,15 @@ void parseLine(const std::string& line) {
                 auto dc_source_ptr = std::make_unique<TransientSource>();
                 dc_source_ptr->type = SPICE_FUNC_DC;
                 dc_source_ptr->params.dc_value = convertSPICENumToFloat(token);
+                int n1 = std::stoi(node1) - 1;
+                int n2 = std::stoi(node2) - 1;
 
                 if (!is_vsrc) {
-                    add_isrc(std::stoi(node1), std::stoi(node2), dc_source_ptr.release());
-                    nnodes++;
+                    add_isrc(n1, n2, dc_source_ptr.release());
                 } else {
-                    vsrc_list.push_back({std::stoi(node1), std::stoi(node2), dc_source_ptr.release()});
+                    vsrc_list.push_back({n1, n2, dc_source_ptr.release()});
                 }
-
+                nnodes = std::max({nnodes, n1, n2});
             } catch (const std::exception& e) {
                 throw std::runtime_error("Expected DC value after 'DC' keyword for " + source_name + ": " + e.what());
             }
@@ -144,21 +145,19 @@ void parseLine(const std::string& line) {
             source_type = SPICE_FUNC_DC;
             try {
                 float value = convertSPICENumToFloat(token);
-                int n1 = std::stoi(node1);
-                int n2 = std::stoi(node2);
+                int n1 = std::stoi(node1) - 1;
+                int n2 = std::stoi(node2) - 1;
                 auto dc_source = std::make_unique<TransientSource>();
                 dc_source->type = SPICE_FUNC_DC;
                 dc_source->params.dc_value = value;
                 if (!is_vsrc) {
                     add_isrc(n1, n2, dc_source.release());
-                    nnodes++;
                 } else {
                     vsrc_list.push_back({n1, n2, dc_source.release()});
                 }
+                nnodes = std::max({nnodes, n1, n2});
             } catch (const std::exception& e) {
                 throw std::runtime_error("Expected function keyword or DC value, got '" + token + "' for " + source_name + ": " + e.what());    
-            } catch (const std::exception& e) {
-                throw std::runtime_error("Expected function keyword or DC value, got '" + token + "' for " + source_name + ". Parse error: " + e.what());
             }
         }
 
@@ -188,16 +187,21 @@ void parseLine(const std::string& line) {
                 auto source_ptr = std::make_unique<TransientSource>();
                 // Assign parameters based on type and expected count
                 switch (source_type) {
+                    case SPICE_FUNC_DC:
+                        // handled above
+                        break;
                     case SPICE_FUNC_PULSE:
                         if (values.size() == 7) {
                             source_ptr->params.pulse = SpicePulseParams{values[0], values[1], values[2], values[3], values[4], values[5], values[6]};
                             source_ptr->type = SPICE_FUNC_PULSE;
+                            int n1 = std::stoi(node1) - 1;
+                            int n2 = std::stoi(node2) - 1;
                             if (!is_vsrc) {
-                                add_isrc(std::stoi(node1), std::stoi(node2), source_ptr.release());
-                                nnodes++;
+                                add_isrc(n1, n2, source_ptr.release());
                             } else {
-                                vsrc_list.push_back({std::stoi(node1), std::stoi(node2), source_ptr.release()});
+                                vsrc_list.push_back({n1, n2, source_ptr.release()});
                             }
+                            nnodes = std::max({nnodes, n1, n2});
                         } else { throw std::runtime_error("Expected 7 parameters for Pulse, got " + std::to_string(values.size())); }
                         break;
                     case SPICE_FUNC_SIN:
@@ -210,16 +214,15 @@ void parseLine(const std::string& line) {
                         } // Add more defaults if needed per specific SPICE variant spec
                         else { throw std::runtime_error("Expected 4, 5, or 6 parameters for Sin, got " + std::to_string(values.size())); }
                         source_ptr->type = SPICE_FUNC_SIN;
+                        int n1 = std::stoi(node1) - 1;
+                        int n2 = std::stoi(node2) - 1;
                         if (!is_vsrc) {
-                            add_isrc(std::stoi(node1), std::stoi(node2), source_ptr.release());
-                            nnodes++;
+                            add_isrc(n1, n2, source_ptr.release());
                         } else {
-                            vsrc_list.push_back({std::stoi(node1), std::stoi(node2), source_ptr.release()});
+                            vsrc_list.push_back({n1, n2, source_ptr.release()});
                         }
-                        
+                        nnodes = std::max({nnodes, n1, n2});
                         break;
-                    default:
-                        throw std::logic_error("Internal error: Parameter parsing attempted for transient function but failed."); // Should not happen
                 }
             } catch (const std::exception& e) {
                 throw std::runtime_error("Error parsing parameters for " + source_name + " (" + upper_token + "): " + e.what());
@@ -232,9 +235,10 @@ void parseLine(const std::string& line) {
             std::cout << "Error: " << line << std::endl;
             return;
         }
-
-        add_res(std::stoi(tokens[1]), std::stoi(tokens[2]), convertSPICENumToFloat(tokens[3]));
-        nnodes++;
+        int n1 = std::stoi(tokens[1]) - 1;
+        int n2 = std::stoi(tokens[2]) - 1;
+        add_res(n1, n2, convertSPICENumToFloat(tokens[3]));
+        nnodes = std::max({nnodes, n1, n2});
     } else if (tokens[0][0] == 'C') {
         // capacitor: Cname N+ N- Value <IC=Initial Condition>
 
@@ -248,8 +252,10 @@ void parseLine(const std::string& line) {
             v0 = convertSPICENumToFloat(tokens[4]);
         }
 
-        add_cap(std::stoi(tokens[1]), std::stoi(tokens[2]), convertSPICENumToFloat(tokens[3]), 5e-6f, v0);
-        nnodes++;
+        int n1 = std::stoi(tokens[1]) - 1;
+        int n2 = std::stoi(tokens[2]) - 1;
+        nnodes = std::max({nnodes, n1, n2});
+        add_cap(n1, n2, convertSPICENumToFloat(tokens[3]), 5e-6f, v0);
     } else if (tokens[0][0] == 'L') {
         // inductor: Lname N+ N- Value <IC=Initial Condition>
         if (tokens.size() != 5 && tokens.size() != 4) {
@@ -263,8 +269,11 @@ void parseLine(const std::string& line) {
             i0 = convertSPICENumToFloat(tokens[4]);
         }
 
-        add_ind(std::stoi(tokens[1]), std::stoi(tokens[2]), convertSPICENumToFloat(tokens[3]), 5e-6f, i0);
-        nnodes++;
+        int n1 = std::stoi(tokens[1]) - 1;
+        int n2 = std::stoi(tokens[2]) - 1;
+        nnodes = std::max({nnodes, n1, n2});
+
+        add_ind(n1, n2, convertSPICENumToFloat(tokens[3]), 5e-6f, i0);
     } else {
         // something went wrong!
         std::cout << "Not implemented yet or error: " << line << std::endl;
@@ -299,7 +308,7 @@ int main(int argc, char **argv) {
 
     // write header line of csv output file
 
-    output << "time,vin,vout\n";
+    output << "time,v1,v2,v3,v4\n";
 
     std::string line;
     // skip first line of input file
@@ -316,9 +325,11 @@ int main(int argc, char **argv) {
         parseLine(line);
     }
 
+    nnodes++;
     // add voltage sources to the circuit
     for (const auto& [n1, n2, src] : vsrc_list) {
         int ni = nnodes++;
+        std::cout << "Adding voltage source: " << n1 << " " << n2 << " " << ni << std::endl;
         add_vsrc(n1, n2, ni, src);
     }
 
@@ -332,8 +343,10 @@ int main(int argc, char **argv) {
         std::stringstream s;
         s << t << "," 
           << v[0] << "," 
-          << v[4] << "\n";
-        output_file << s.str();
+          << v[1] << ","
+          << v[2] << ","
+          << v[3] << "\n";
+        output << s.str();
         }
 
     file.close();
