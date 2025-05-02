@@ -207,11 +207,13 @@ void parseLine(const std::string& line) {
                     case SPICE_FUNC_SIN:
                         if (values.size() == 6) {
                             source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], values[3], values[4], values[5]};
-                        } else if (values.size() == 5) { // Handle optional PHI (defaults to 0)
+                        } else if (values.size() == 5) { // Handle optional td
                             source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], values[3], values[4], 0.0};
-                        } else if (values.size() == 4) { // Handle optional THETA, PHI (default 0)
+                        } else if (values.size() == 4) { // Handle optional td, a
                             source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], values[3], 0.0, 0.0};
-                        } // Add more defaults if needed per specific SPICE variant spec
+                        } else if (values.size() == 3) {// Handle optional td, a, phase
+                            source_ptr->params.sin = SpiceSinParams{values[0], values[1], values[2], 0.0, 0.0, 0.0};
+                        } 
                         else { throw std::runtime_error("Expected 4, 5, or 6 parameters for Sin, got " + std::to_string(values.size())); }
                         source_ptr->type = SPICE_FUNC_SIN;
                         int n1 = std::stoi(node1) - 1;
