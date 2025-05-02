@@ -408,7 +408,6 @@ int main(int argc, char **argv) {
 
     // write header line of csv output file
 
-    output << "time,v1,v2,v3,v4\n";
 
     std::string line;
     // skip first line of input file
@@ -439,6 +438,12 @@ int main(int argc, char **argv) {
     //TODO: replace with actual data from SPICE
     float time_step = 5e-6f;
     int nsteps = 500;
+    
+    output << "time";
+    for (int i = 0; i < nnodes; i++) {
+        output << "," << "node" << i;
+    }
+    output << "\n";
 
     for (int n = 0; n < nsteps; n++) {
         t = n * time_step;
