@@ -1,12 +1,13 @@
 #include <iostream>
 #include <fstream>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include <sstream>
 #include <memory>
 #include "circuit.h"
 #include <algorithm>
-
+#include <functional>
 
 // reference: https://web.stanford.edu/class/ee133/handouts/general/spice_ref.pdf
 
@@ -27,7 +28,9 @@ float two_tone(float t) {
          + sinf(2.0f * M_PI * 10000.0f * t);
 }
 
-std::vector<std::tuple<int, int, TransientSource*>> vsrc_list;
+std::vector<std::function<void(int)>> component_adders;
+
+std::unordered_set<int> nodes;
 
 float convertSPICENumToFloat(std::string input) {
     // dictionary corresponds between suffix and exponent
@@ -125,16 +128,20 @@ void parseLine(const std::string& line) {
             }
             // The next token *is* the DC value
             try {
-                auto dc_source_ptr = std::make_unique<TransientSource>();
+                auto dc_source_ptr = std::make_shared<TransientSource>();
                 dc_source_ptr->type = SPICE_FUNC_DC;
                 dc_source_ptr->params.dc_value = convertSPICENumToFloat(token);
                 int n1 = std::stoi(node1) - 1;
                 int n2 = std::stoi(node2) - 1;
+                nodes.insert(n1);   
+                nodes.insert(n2);
 
                 if (!is_vsrc) {
-                    add_isrc(n1, n2, dc_source_ptr.release());
+                    add_isrc(n1, n2, dc_source_ptr.get());
                 } else {
-                    vsrc_list.push_back({n1, n2, dc_source_ptr.release()});
+                    component_adders.push_back([n1, n2, dc_source_ptr](int ni) mutable {
+                        add_vsrc(n1, n2, ni, dc_source_ptr.get());
+                    });
                 }
                 nnodes = std::max({nnodes, n1, n2});
             } catch (const std::exception& e) {
@@ -151,13 +158,19 @@ void parseLine(const std::string& line) {
                 float value = convertSPICENumToFloat(token);
                 int n1 = std::stoi(node1) - 1;
                 int n2 = std::stoi(node2) - 1;
-                auto dc_source = std::make_unique<TransientSource>();
+
+                nodes.insert(n1);   
+                nodes.insert(n2);
+
+                auto dc_source = std::make_shared<TransientSource>();
                 dc_source->type = SPICE_FUNC_DC;
                 dc_source->params.dc_value = value;
                 if (!is_vsrc) {
-                    add_isrc(n1, n2, dc_source.release());
+                    add_isrc(n1, n2, dc_source.get());
                 } else {
-                    vsrc_list.push_back({n1, n2, dc_source.release()});
+                    component_adders.push_back([n1, n2, dc_source](int ni) mutable {
+                        add_vsrc(n1, n2, ni, dc_source.get());
+                    });
                 }
                 nnodes = std::max({nnodes, n1, n2});
             } catch (const std::exception& e) {
@@ -188,7 +201,7 @@ void parseLine(const std::string& line) {
                 while (param_ss >> param_token) {
                     values.push_back(convertSPICENumToFloat(param_token));
                 }
-                auto source_ptr = std::make_unique<TransientSource>();
+                auto source_ptr = std::make_shared<TransientSource>();
                 // Assign parameters based on type and expected count
                 switch (source_type) {
                     case SPICE_FUNC_DC:
@@ -200,10 +213,16 @@ void parseLine(const std::string& line) {
                             source_ptr->type = SPICE_FUNC_PULSE;
                             int n1 = std::stoi(node1) - 1;
                             int n2 = std::stoi(node2) - 1;
+
+                            nodes.insert(n1);   
+                            nodes.insert(n2);
+
                             if (!is_vsrc) {
-                                add_isrc(n1, n2, source_ptr.release());
+                                add_isrc(n1, n2, source_ptr.get());
                             } else {
-                                vsrc_list.push_back({n1, n2, source_ptr.release()});
+                                component_adders.push_back([n1, n2,source_ptr](int ni) mutable {
+                                    add_vsrc(n1, n2, ni, source_ptr.get());
+                                });
                             }
                             nnodes = std::max({nnodes, n1, n2});
                         } else { throw std::runtime_error("Expected 7 parameters for Pulse, got " + std::to_string(values.size())); }
@@ -222,10 +241,16 @@ void parseLine(const std::string& line) {
                         source_ptr->type = SPICE_FUNC_SIN;
                         int n1 = std::stoi(node1) - 1;
                         int n2 = std::stoi(node2) - 1;
+
+                        nodes.insert(n1);   
+                        nodes.insert(n2);
+                        
                         if (!is_vsrc) {
-                            add_isrc(n1, n2, source_ptr.release());
+                            add_isrc(n1, n2, source_ptr.get());
                         } else {
-                            vsrc_list.push_back({n1, n2, source_ptr.release()});
+                            component_adders.push_back([n1, n2, source_ptr](int ni) mutable {
+                                add_vsrc(n1, n2, ni, source_ptr.get());
+                            });
                         }
                         nnodes = std::max({nnodes, n1, n2});
                         break;
@@ -243,6 +268,10 @@ void parseLine(const std::string& line) {
         }
         int n1 = std::stoi(tokens[1]) - 1;
         int n2 = std::stoi(tokens[2]) - 1;
+
+        nodes.insert(n1);   
+        nodes.insert(n2);
+
         add_res(n1, n2, convertSPICENumToFloat(tokens[3]));
         nnodes = std::max({nnodes, n1, n2});
     } else if (tokens[0][0] == 'C') {
@@ -260,6 +289,10 @@ void parseLine(const std::string& line) {
 
         int n1 = std::stoi(tokens[1]) - 1;
         int n2 = std::stoi(tokens[2]) - 1;
+
+        nodes.insert(n1);   
+        nodes.insert(n2);
+
         nnodes = std::max({nnodes, n1, n2});
         add_cap(n1, n2, convertSPICENumToFloat(tokens[3]), 5e-6f, v0);
     } else if (tokens[0][0] == 'L') {
@@ -280,6 +313,67 @@ void parseLine(const std::string& line) {
         nnodes = std::max({nnodes, n1, n2});
 
         add_ind(n1, n2, convertSPICENumToFloat(tokens[3]), 5e-6f, i0);
+    } else if (tokens[0][0] == 'E' || tokens[0][0] == 'G') {
+        // voltage controlled voltage source: Ename N+ N- NC+ NC- Gain
+        // voltage controlled current source: Gname N+ N- NC+ NC- Gain
+        if (tokens.size() != 6) {
+            std::cout << "Dependent source has incorrect number of arguments: " << line << std::endl;
+            return;
+        }
+        std::string source_name = tokens[0];
+        try {
+            int n1 = std::stoi(tokens[1]) - 1;
+            int n2 = std::stoi(tokens[2]) - 1;
+            int n3 = std::stoi(tokens[3]) - 1;
+            int n4 = std::stoi(tokens[4]) - 1;
+            float gain = convertSPICENumToFloat(tokens[5]);
+
+            nodes.insert(n1);   
+            nodes.insert(n2);
+            nodes.insert(n3);
+            nodes.insert(n4);
+            
+            nnodes = std::max({nnodes, n1, n2, n3, n4});
+            if (tokens[0][0] == 'G') {
+                // Voltage controlled current source
+                add_vccs(n1, n2, n3, n4, gain);
+            } else {
+                // Voltage controlled voltage source
+                component_adders.push_back([n1, n2, n3, n4, gain](int ni) {
+                    add_vcvs(n1, n2, n3, n4, ni, gain);
+                });
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error("Unexpected function keyword for dependent source, got '" + token + "' for " + source_name + ": " + e.what());    
+        }
+    } else if (tokens[0][0] == 'H' || tokens[0][0] == 'F') {
+        // current controlled voltage source: Hname N+ N- NC+ NC- Gain
+        // voltage controlled current source: Fname N+ N- NC+ NC- Gain
+        if (tokens.size() != 7) {
+            std::cout << "Error: " << line << std::endl;
+            return;
+        }
+        int n1 = std::stoi(tokens[1]) - 1;
+        int n2 = std::stoi(tokens[2]) - 1;
+        int n3 = std::stoi(tokens[3]) - 1;
+        int n4 = std::stoi(tokens[4]) - 1;
+        float gain = convertSPICENumToFloat(tokens[5]);
+
+        nodes.insert(n1);   
+        nodes.insert(n2);
+        nodes.insert(n3);
+        nodes.insert(n4);
+
+        if (tokens[0][0] == 'H') {
+            // Current controlled voltage source
+            //component_adders.push_back([n1, n2, n3, n4, gain](int ni) {
+                // add_ccvs(n1, n2, n3, n4, ni, gain);
+            //});
+        } else if (tokens[0][0] == 'F') {
+            // Current controlled current source
+            // add_cccs(n1, n2, n3, n4, gain);
+        }
+    
     } else {
         // something went wrong!
         std::cout << "Not implemented yet or error: " << line << std::endl;
@@ -332,11 +426,14 @@ int main(int argc, char **argv) {
     }
 
     nnodes++;
-    // add voltage sources to the circuit
-    for (const auto& [n1, n2, src] : vsrc_list) {
-        int ni = nnodes++;
-        std::cout << "Adding voltage source: " << n1 << " " << n2 << " " << ni << std::endl;
-        add_vsrc(n1, n2, ni, src);
+
+    if (nnodes + 1 != nodes.size()) {
+        std::cerr << "Error: Number of nodes does not match the number of unique nodes found." << std::endl;
+        return 1;
+    }
+
+    for (const auto& add_component : component_adders) {
+        add_component(nnodes++);
     }
 
     //TODO: replace with actual data from SPICE
