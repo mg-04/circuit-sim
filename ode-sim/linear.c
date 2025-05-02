@@ -2,6 +2,37 @@
 
 // all linear components
 
+float pulse(float t, SpicePulseParams params) {
+    printf("pulse: t=%.6g  v0=%.6g v1=%.6g td=%.6g  tr=%.6g  tf=%.6g  pw=%.6g  per=%.6g\n", t, params.v0, params.v1, params.td, params.tr, params.tf, params.pw, params.per);
+    float delay_adj_t = t - params.td;
+
+    if (delay_adj_t < 0) return 0.0f;
+
+    float period = params.per;
+
+    float location_in_period = fmod(delay_adj_t, period);
+
+    printf("pulse: location_in_period=%.6g\n", location_in_period);
+
+    // check if on rising edge
+    if (location_in_period < params.tr) {
+        return params.v0 + (params.v1 - params.v0) * (location_in_period / params.tr);
+    }
+
+    // check if on high level
+    if (location_in_period < params.tr + params.pw) {
+        return params.v1;
+    }
+
+    // check if on falling edge
+    if (location_in_period < params.tr + params.pw + params.tf) {
+        return params.v1 - (params.v1 - params.v0) * ((location_in_period - params.tr - params.pw) / params.tf);
+    }
+
+    // check if on low level
+    return params.v0;
+}
+
 // — Resistor (and Norton‐equiv Vsrc) stamp with -1 = ground —
 void res_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
     Res *r = &c->u.res;
@@ -27,9 +58,10 @@ void vsrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
         SpiceSinParams *params = &src->params.sin;
         E = params->vo + params->va * exp(-params->a * (t - params->td)) * sinf(2.0f * M_PI * params->fo * (t - params->td) + params->phase / 360.0f);
     } else if (src->type == SPICE_FUNC_PULSE) {
-        printf("vsrc_stamp: pulse not implemented\n");
         // SpicePulseParams *params = &src->params.pulse;
         //TODO: implement pulse
+        E = pulse(t, src->params.pulse);
+        printf("vsrc_stamp: E=%.6g\n", E);
     } else if (src->type == SPICE_FUNC_DC) {
         E = src->params.dc_value;
     } else {
@@ -64,8 +96,7 @@ void isrc_stamp(Component *c, float Gm[][MAT_SIZE], float I[]) {
         SpiceSinParams *params = &src->params.sin;
         Ieq = params->vo + params->va * exp(-params->a * (t - params->td)) * sinf(2.0f * M_PI * params->fo * (t - params->td) + params->phase / 360.0f);
     } else if (src->type == SPICE_FUNC_PULSE) {
-        printf("isrc_stamp: pulse not implemented\n");
-        // SpicePulseParams *params = &src->params.pulse;
+        Ieq = pulse(t, src->params.pulse);
         //TODO: implement pulse
     } else if (src->type == SPICE_FUNC_DC) {
         Ieq = src->params.dc_value;

@@ -92,7 +92,11 @@ void parseLine(const std::string& line) {
         // voltage source: Vname N+ N- DCValue
         // first case is DC
         SpiceFuncType source_type;
-        std::stringstream ss(line);
+        std::string new_line = (std::string)line;
+        std::replace(new_line.begin(), new_line.end(), '(', ' '); 
+        std::replace(new_line.begin(), new_line.end(), ')', ' '); 
+
+        std::stringstream ss(new_line);
         std::string token;
         bool is_vsrc = tokens[0][0] == 'V';
 
