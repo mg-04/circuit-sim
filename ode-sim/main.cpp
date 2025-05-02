@@ -444,13 +444,14 @@ int main(int argc, char **argv) {
         t = n * time_step;
         update_all(t);
         std::stringstream s;
-        s << t << "," 
-          << v[0] << "," 
-          << v[1] << ","
-          << v[2] << ","
-          << v[3] << "\n";
-        output << s.str();
+        s << t;
+
+        for (int i = 0; i < nnodes; i++) {
+            s << "," << v[i];
         }
+        s << "\n";
+        output << s.str();
+    }
 
     file.close();
     return 0;
