@@ -128,7 +128,7 @@ void parseLine(const std::string& line) {
             }
             // The next token *is* the DC value
             try {
-                auto dc_source_ptr = std::make_shared<TransientSource>();
+                auto dc_source_ptr = std::make_unique<TransientSource>();
                 dc_source_ptr->type = SPICE_FUNC_DC;
                 dc_source_ptr->params.dc_value = convertSPICENumToFloat(token);
                 int n1 = std::stoi(node1) - 1;
@@ -137,10 +137,10 @@ void parseLine(const std::string& line) {
                 nodes.insert(n2);
 
                 if (!is_vsrc) {
-                    add_isrc(n1, n2, dc_source_ptr.get());
+                    add_isrc(n1, n2, dc_source_ptr.release());
                 } else {
-                    component_adders.push_back([n1, n2, dc_source_ptr](int ni) mutable {
-                        add_vsrc(n1, n2, ni, dc_source_ptr.get());
+                    component_adders.push_back([n1, n2, src = dc_source_ptr.release()](int ni) mutable {
+                        add_vsrc(n1, n2, ni, src);
                     });
                 }
                 nnodes = std::max({nnodes, n1, n2});
@@ -162,14 +162,14 @@ void parseLine(const std::string& line) {
                 nodes.insert(n1);   
                 nodes.insert(n2);
 
-                auto dc_source = std::make_shared<TransientSource>();
+                auto dc_source = std::make_unique<TransientSource>();
                 dc_source->type = SPICE_FUNC_DC;
                 dc_source->params.dc_value = value;
                 if (!is_vsrc) {
-                    add_isrc(n1, n2, dc_source.get());
+                    add_isrc(n1, n2, dc_source.release());
                 } else {
-                    component_adders.push_back([n1, n2, dc_source](int ni) mutable {
-                        add_vsrc(n1, n2, ni, dc_source.get());
+                    component_adders.push_back([n1, n2, src = dc_source.release()](int ni) mutable {
+                        add_vsrc(n1, n2, ni, src);
                     });
                 }
                 nnodes = std::max({nnodes, n1, n2});
@@ -201,7 +201,7 @@ void parseLine(const std::string& line) {
                 while (param_ss >> param_token) {
                     values.push_back(convertSPICENumToFloat(param_token));
                 }
-                auto source_ptr = std::make_shared<TransientSource>();
+                auto source_ptr = std::make_unique<TransientSource>();
                 // Assign parameters based on type and expected count
                 switch (source_type) {
                     case SPICE_FUNC_DC:
@@ -218,10 +218,10 @@ void parseLine(const std::string& line) {
                             nodes.insert(n2);
 
                             if (!is_vsrc) {
-                                add_isrc(n1, n2, source_ptr.get());
+                                add_isrc(n1, n2, source_ptr.release());
                             } else {
-                                component_adders.push_back([n1, n2,source_ptr](int ni) mutable {
-                                    add_vsrc(n1, n2, ni, source_ptr.get());
+                                component_adders.push_back([n1, n2,src = source_ptr.release()](int ni) mutable {
+                                    add_vsrc(n1, n2, ni, src);
                                 });
                             }
                             nnodes = std::max({nnodes, n1, n2});
@@ -246,10 +246,10 @@ void parseLine(const std::string& line) {
                         nodes.insert(n2);
                         
                         if (!is_vsrc) {
-                            add_isrc(n1, n2, source_ptr.get());
+                            add_isrc(n1, n2, source_ptr.release());
                         } else {
-                            component_adders.push_back([n1, n2, source_ptr](int ni) mutable {
-                                add_vsrc(n1, n2, ni, source_ptr.get());
+                            component_adders.push_back([n1, n2, src = source_ptr.release()](int ni) mutable {
+                                add_vsrc(n1, n2, ni, src);
                             });
                         }
                         nnodes = std::max({nnodes, n1, n2});
@@ -346,35 +346,37 @@ void parseLine(const std::string& line) {
         } catch (const std::exception& e) {
             throw std::runtime_error("Unexpected function keyword for dependent source, got '" + token + "' for " + source_name + ": " + e.what());    
         }
-    } else if (tokens[0][0] == 'H' || tokens[0][0] == 'F') {
-        // current controlled voltage source: Hname N+ N- NC+ NC- Gain
-        // voltage controlled current source: Fname N+ N- NC+ NC- Gain
-        if (tokens.size() != 7) {
-            std::cout << "Error: " << line << std::endl;
-            return;
-        }
-        int n1 = std::stoi(tokens[1]) - 1;
-        int n2 = std::stoi(tokens[2]) - 1;
-        int n3 = std::stoi(tokens[3]) - 1;
-        int n4 = std::stoi(tokens[4]) - 1;
-        float gain = convertSPICENumToFloat(tokens[5]);
+    } 
+    // else if (tokens[0][0] == 'H' || tokens[0][0] == 'F') {
+    //     // current controlled voltage source: Hname N+ N- NC+ NC- Gain
+    //     // voltage controlled current source: Fname N+ N- NC+ NC- Gain
+    //     if (tokens.size() != 7) {
+    //         std::cout << "Error: " << line << std::endl;
+    //         return;
+    //     }
+    //     int n1 = std::stoi(tokens[1]) - 1;
+    //     int n2 = std::stoi(tokens[2]) - 1;
+    //     int n3 = std::stoi(tokens[3]) - 1;
+    //     int n4 = std::stoi(tokens[4]) - 1;
+    //     float gain = convertSPICENumToFloat(tokens[5]);
 
-        nodes.insert(n1);   
-        nodes.insert(n2);
-        nodes.insert(n3);
-        nodes.insert(n4);
+    //     nodes.insert(n1);   
+    //     nodes.insert(n2);
+    //     nodes.insert(n3);
+    //     nodes.insert(n4);
 
-        if (tokens[0][0] == 'H') {
-            // Current controlled voltage source
-            //component_adders.push_back([n1, n2, n3, n4, gain](int ni) {
-                // add_ccvs(n1, n2, n3, n4, ni, gain);
-            //});
-        } else if (tokens[0][0] == 'F') {
-            // Current controlled current source
-            // add_cccs(n1, n2, n3, n4, gain);
-        }
+    //     if (tokens[0][0] == 'H') {
+    //         // Current controlled voltage source
+    //         //component_adders.push_back([n1, n2, n3, n4, gain](int ni) {
+    //             // add_ccvs(n1, n2, n3, n4, ni, gain);
+    //         //});
+    //     } else if (tokens[0][0] == 'F') {
+    //         // Current controlled current source
+    //         // add_cccs(n1, n2, n3, n4, gain);
+    //     }
     
-    } else {
+    // } 
+    else {
         // something went wrong!
         std::cout << "Not implemented yet or error: " << line << std::endl;
         return;

@@ -1,7 +1,7 @@
 CXX = g++
 CC = gcc
-CFLAGS  := -g -Wall -Wextra -O2 -I.
-CXXFLAGS := -g -Wall -std=c++17
+CFLAGS  := -fsanitize=address -g -Wall -Wextra -O2 -I.
+CXXFLAGS := -fsanitize=address -g -Wall -std=c++17
 
 # your “library” modules + driver
 # SRC := solver.c linear.c nonlinear.c add_component.c newton.c \
@@ -26,10 +26,10 @@ CXX_SRCS := main.cpp
 
 OBJS := $(C_SRCS:.c=.o) $(CXX_SRCS:.cpp=.o)
 
-target := driver
-all: $(target)
+TARGET := driver
+all: $(TARGET)
 
-$(target): $(OBJS)
+$(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
 %.o: %.c
