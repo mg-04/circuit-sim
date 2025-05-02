@@ -1,8 +1,8 @@
 * Simple LRC
 
 * Components
-V1 1 0 SIN(0 1 100)
-V2 2 1 SIN(1 2 10000)
+V1 1 0 SIN(0 1 500)
+V2 2 1 SIN(0 1 2000)
 
 R1 2 3 10000
 C1 4 0 15.915e-9

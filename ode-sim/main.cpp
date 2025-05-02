@@ -16,19 +16,9 @@ float Ivec[MAT_SIZE];
 float v[MAT_SIZE], v_prev[MAT_SIZE];
 float t = 0.0f;
 
-// — Example input functions —
-// float step5(float t) { return t >= 1e-4f ? 5.0f : 0.0f; }
-// float dc5(float t) { return 5.0f; }
-// float dc10(float t) { return 10.0f; }
-// float dc0(float t) { return 0.0f; }
-// float sin5(float t) { return 5.0f * sinf(2.0f * M_PI * 1000.0f * t); }
-// two‑tone source: 100 Hz + 10 kHz, 1 V each
-float two_tone(float t) {
-    return sinf(2.0f * M_PI * 100.0f * t)
-         + sinf(2.0f * M_PI * 10000.0f * t);
-}
 
 std::vector<std::function<void(int)>> component_adders;
+std::unordered_map<std::string, float> model_is;
 
 std::unordered_set<int> nodes;
 
@@ -90,6 +80,21 @@ void parseLine(const std::string& line) {
     }
 
     std::unique_ptr<Component> componentPtr = nullptr;
+
+    if (tokens[0] == ".model") {
+        // model: .MODEL MODName D (IS= N= Rs= CJO= Tt= BV= IBV=)
+        if (tokens.size() < 4) {
+            std::cout << "Error: " << line << std::endl;
+            return;
+        }
+        std::string model_name = tokens[1];
+        for (size_t i = 2; i < tokens.size(); i++) {
+            if (tokens[i].find("IS=") == 0) {
+                model_is[model_name] = convertSPICENumToFloat(tokens[i].substr(3));
+            }
+        }
+        return;
+    }
 
     if (tokens[0][0] == 'V' || tokens[0][0] == 'I') {
         // voltage source: Vname N+ N- DCValue
@@ -347,6 +352,52 @@ void parseLine(const std::string& line) {
             throw std::runtime_error("Unexpected function keyword for dependent source, got '" + token + "' for " + source_name + ": " + e.what());    
         }
     } 
+    else if (tokens[0][0] == 'D') {
+        // diode: Dname N+ N- ModelName <IS=ISValue> <N=NValue> <VJ=VJValue> <XTI=XTIValue> <BV=BvValue> <IBV=IBVValue>
+        if (tokens.size() != 4) {
+            std::cout << "Incorrect number of arguments for Diode: " << line << std::endl;
+            return;
+        }
+        std::string diode_name = tokens[0];
+        try {
+            int n1 = std::stoi(tokens[1]) - 1;
+            int n2 = std::stoi(tokens[2]) - 1;
+            std::string model_name = tokens[3];
+            float is = model_is[model_name];
+
+            nodes.insert(n1);   
+            nodes.insert(n2);
+            nnodes = std::max({nnodes, n1, n2});
+
+            add_diode(n1, n2, is, VT);
+        } catch (const std::exception& e) {
+            throw std::runtime_error("Unexpected arguments for Diode " + diode_name + ": " + e.what());
+        }
+    } 
+    // else if (tokens[0][0] == 'M') {
+    //     // MOSFET: Mname D G S B ModelName <L=LValue> <W=WValue> <AD=ADValue> <AS=ASValue> <PS=PSValue> <PD=PDValue>
+    //     // TODO: NOT IMPLEMENTED YET
+    //     if (tokens.size() != 6) {
+    //         std::cout << "Error: " << line << std::endl;
+    //         return;
+    //     }
+    //     std::string mosfet_name = tokens[0];
+    //     try {
+    //         int n1 = std::stoi(tokens[1]) - 1; // Drain
+    //         int n2 = std::stoi(tokens[2]) - 1; // Gate
+    //         int n3 = std::stoi(tokens[3]) - 1; // Source
+    //         int n4 = std::stoi(tokens[4]) - 1; // Bulk
+
+    //         nodes.insert(n1);   
+    //         nodes.insert(n2);
+    //         nodes.insert(n3);
+    //         nodes.insert(n4);
+    //         nnodes = std::max({nnodes, n1, n2, n3, n4});
+    //         add_mosfet(n1, n2, n3, n4, tokens[5]);
+    //     } catch (const std::exception& e) {
+    //         throw std::runtime_error("Unexpected arguments for MOSFET " + mosfet_name + ": " + e.what());
+    //     }
+    // }
     // else if (tokens[0][0] == 'H' || tokens[0][0] == 'F') {
     //     // current controlled voltage source: Hname N+ N- NC+ NC- Gain
     //     // voltage controlled current source: Fname N+ N- NC+ NC- Gain
@@ -439,7 +490,7 @@ int main(int argc, char **argv) {
 
     //TODO: replace with actual data from SPICE
     float time_step = 5e-6f;
-    int nsteps = 500;
+    int nsteps = 15000;
     
     output << "time";
     for (int i = 0; i < nnodes; i++) {
