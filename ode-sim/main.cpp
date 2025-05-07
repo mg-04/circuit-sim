@@ -19,6 +19,7 @@ float t = 0.0f;
 
 std::vector<std::function<void(int)>> component_adders;
 std::unordered_map<std::string, float> model_is;
+std::unordered_map<std::string, std::tuple<float, float, float, std::string>> model_mosfet;
 
 std::unordered_set<int> nodes;
 
@@ -68,10 +69,16 @@ float convertSPICENumToFloat(std::string input) {
 } 
 
 void parseLine(const std::string& line) {
-    std::istringstream iss(line);
+    std::string new_line = (std::string)line;
+    std::replace(new_line.begin(), new_line.end(), '(', ' '); 
+    std::replace(new_line.begin(), new_line.end(), ')', ' '); 
+    std::transform(new_line.begin(), new_line.end(), new_line.begin(), ::toupper);
+
+    std::stringstream ss(new_line);
     std::string token;
+
     std::vector<std::string> tokens;
-    while (iss >> token) {
+    while (ss >> token) {
         tokens.push_back(token);
     }
 
@@ -81,18 +88,38 @@ void parseLine(const std::string& line) {
 
     std::unique_ptr<Component> componentPtr = nullptr;
 
-    if (tokens[0] == ".model") {
+    if (tokens[0] == ".MODEL") {
         // model: .MODEL MODName D (IS= N= Rs= CJO= Tt= BV= IBV=)
-        if (tokens.size() < 4) {
-            std::cout << "Error: " << line << std::endl;
-            return;
-        }
         std::string model_name = tokens[1];
-        for (size_t i = 2; i < tokens.size(); i++) {
-            if (tokens[i].find("IS=") == 0) {
-                model_is[model_name] = convertSPICENumToFloat(tokens[i].substr(3));
+        if (tokens[2] == "D") { // Diode model
+            for (size_t i = 2; i < tokens.size(); i++) {
+                if (tokens[i].find("IS=") == 0) {
+                    model_is[model_name] = convertSPICENumToFloat(tokens[i].substr(3));
+                    break;
+                }
             }
+        } else if (tokens[2] == "NMOS" || tokens[2] == "PMOS") { // Nmos model
+            std::get<0>(model_mosfet[model_name]) = 0.00002;
+            std::get<1>(model_mosfet[model_name]) = 0;
+            std::get<2>(model_mosfet[model_name]) = 0;
+
+            std::get<3>(model_mosfet[model_name]) = tokens[2];
+
+            for (size_t i = 2; i < tokens.size(); i++) {
+                if (tokens[i].find("KP=") == 0 || tokens[i].find("KN=") == 0) {
+                    std::get<0>(model_mosfet[model_name]) = convertSPICENumToFloat(tokens[i].substr(3));
+                }
+                else if (tokens[i].find("VTO=") == 0) {
+                    std::get<1>(model_mosfet[model_name]) = convertSPICENumToFloat(tokens[i].substr(4));
+                }
+                else if (tokens[i].find("LAMBDA=") == 0) {
+                    std::get<2>(model_mosfet[model_name]) = convertSPICENumToFloat(tokens[i].substr(7));
+                }
+            }
+        } else {
+            std::cout << "Unknown model type: " << tokens[2] << std::endl;
         }
+       
         return;
     }
 
@@ -363,8 +390,11 @@ void parseLine(const std::string& line) {
             int n1 = std::stoi(tokens[1]) - 1;
             int n2 = std::stoi(tokens[2]) - 1;
             std::string model_name = tokens[3];
-            float is = model_is[model_name];
-
+            float is = 1e-15f;
+            if (model_is.find(model_name) != model_is.end()) {
+                is = model_is[model_name];
+            }
+            
             nodes.insert(n1);   
             nodes.insert(n2);
             nnodes = std::max({nnodes, n1, n2});
@@ -374,30 +404,57 @@ void parseLine(const std::string& line) {
             throw std::runtime_error("Unexpected arguments for Diode " + diode_name + ": " + e.what());
         }
     } 
-    // else if (tokens[0][0] == 'M') {
-    //     // MOSFET: Mname D G S B ModelName <L=LValue> <W=WValue> <AD=ADValue> <AS=ASValue> <PS=PSValue> <PD=PDValue>
-    //     // TODO: NOT IMPLEMENTED YET
-    //     if (tokens.size() != 6) {
-    //         std::cout << "Error: " << line << std::endl;
-    //         return;
-    //     }
-    //     std::string mosfet_name = tokens[0];
-    //     try {
-    //         int n1 = std::stoi(tokens[1]) - 1; // Drain
-    //         int n2 = std::stoi(tokens[2]) - 1; // Gate
-    //         int n3 = std::stoi(tokens[3]) - 1; // Source
-    //         int n4 = std::stoi(tokens[4]) - 1; // Bulk
+    else if (tokens[0][0] == 'M') {
+        // MOSFET: Mname D G S B ModelName <L=LValue> <W=WValue> <AD=ADValue> <AS=ASValue> <PS=PSValue> <PD=PDValue>
+        if (tokens.size() < 6) {
+            std::cout << "Insufficient arguments for MOSFET: " << line << std::endl;
+            return;
+        }
+        std::string mosfet_name = tokens[0];
+        try {
+            int n1 = std::stoi(tokens[1]) - 1; // ND
+            int n2 = std::stoi(tokens[2]) - 1; // NG
+            int n3 = std::stoi(tokens[3]) - 1; // NS
+            std::string model_name = tokens[4];
+            float l;
+            float w;
+            for (size_t i = 5; i < tokens.size(); i++) {
+                if (tokens[i].find("L=") == 0) {
+                    l = convertSPICENumToFloat(tokens[i].substr(2));
+                } else if (tokens[i].find("W=") == 0) {
+                    w = convertSPICENumToFloat(tokens[i].substr(2));
+                }
+            }
 
-    //         nodes.insert(n1);   
-    //         nodes.insert(n2);
-    //         nodes.insert(n3);
-    //         nodes.insert(n4);
-    //         nnodes = std::max({nnodes, n1, n2, n3, n4});
-    //         add_mosfet(n1, n2, n3, n4, tokens[5]);
-    //     } catch (const std::exception& e) {
-    //         throw std::runtime_error("Unexpected arguments for MOSFET " + mosfet_name + ": " + e.what());
-    //     }
-    // }
+            if (l == 0 || w == 0) {
+                std::cout << "Error: L and W must be specified for MOSFET " << mosfet_name << std::endl;
+                return;
+            }
+            
+            float kp = std::get<0>(model_mosfet[model_name]);
+            float vto = std::get<1>(model_mosfet[model_name]);
+            if (vto < 0) {
+                vto *= -1;
+            }
+            float lambda = std::get<2>(model_mosfet[model_name]);
+
+            nodes.insert(n1);   
+            nodes.insert(n2);
+            nodes.insert(n3);
+            nnodes = std::max({nnodes, n1, n2, n3});
+
+            if (std::get<3>(model_mosfet[model_name]) == "NMOS") {
+                add_nmos(n2, n1, n3, kp * w / l, vto, lambda);
+            } else if (std::get<3>(model_mosfet[model_name]) == "PMOS") {
+                add_pmos(n2, n1, n3, kp * w / l, vto, lambda);
+            } else {
+                std::cout << "Unknown MOSFET model: " << model_name << std::endl;
+                return;
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error("Unexpected arguments for MOSFET " + mosfet_name + ": " + e.what());
+        }
+    }
     // else if (tokens[0][0] == 'H' || tokens[0][0] == 'F') {
     //     // current controlled voltage source: Hname N+ N- NC+ NC- Gain
     //     // voltage controlled current source: Fname N+ N- NC+ NC- Gain
@@ -432,8 +489,6 @@ void parseLine(const std::string& line) {
         std::cout << "Not implemented yet or error: " << line << std::endl;
         return;
     }
-
-    //TODO: diode
 
     //TODO: analysis information
 

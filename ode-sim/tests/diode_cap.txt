@@ -1,0 +1,13 @@
+* Diode capacitor tester
+
+* Model
+.model diode_model D (RS=16 CJO=2PF TT=12N BV=100 IBV=0.1PA, IS=1E-14)
+
+* Components
+V1 1 0 SIN(0 5 1000)
+R1 1 2 1.0
+D1 2 3 diode_model
+C1 3 0 1e-6 5e-6
+R2 3 0 1000.0
+
+.END
