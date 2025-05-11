@@ -60,7 +60,7 @@ void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
             g_m = beta * Vds;
         } else {
             // saturation w/ λ
-            Ids = 0.5f * beta * Vov*Vov * (1 + lambda*Vds);
+            Ids = 0.5f * beta * Vov*Vov * (1 + lambda*(Vds - VT));
             g_d = 0.5f * beta * Vov*Vov * lambda;
             g_m = beta * Vov * (1 + lambda*Vds);
         }
@@ -155,7 +155,7 @@ void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
             g_m = beta * Vsd;
         } else {
             // saturation w/ λ
-            Ids = 0.5f * beta * Vov*Vov * (1 + lambda*Vsd);
+            Ids = 0.5f * beta * Vov*Vov * (1 + lambda*(Vsd - VT));
             g_d = 0.5f * beta * Vov*Vov * lambda;
             g_m = beta * Vov * (1 + lambda*Vsd);
         }
