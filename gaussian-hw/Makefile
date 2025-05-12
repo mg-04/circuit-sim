@@ -8,22 +8,22 @@ CFLAGS = -O2 -Wall -Wextra -I$(INC_DIR)
 INC_DIR = ../ode-sim
 
 # Targets
-main: main.o pivot.o pivot_swapper.o backsub.o fp.o
+main: main.o fsm.o fp.o debug.o memory.o
 	$(CC) $(CFLAGS) -o $@ $^
 
-main.o: main.c
+main.o: main.c fsm.c fsm.h fp.c fp.h memory.c memory.h debug.c debug.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-pivot.o: pivot.c pivot.h gaussian.h
+fsm.o: fsm.c fsm.h memory.c memory.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-pivot_swapper.o: pivot_swapper.c pivot_swapper.h gaussian.h
-	$(CC) $(CFLAGS) -c $< -o $@
-
-backsub.o: backsub.c backsub.h gaussian.h fp.h
+memory.o: memory.c memory.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 fp.o: fp.c fp.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+debug.o: debug.c debug.h memory.c memory.h fsm.c fsm.h fp.c fp.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:

@@ -5,14 +5,7 @@
 // Takes global matrix G[][], RHS vector Ivec[]
 // and solves for the unknowns global in v[]
 
-// — Zero out G and Ivec —
-void clear_system(void) {
-    for (int i = 0; i < MAT_SIZE; i++) {
-        Ivec[i] = 0.0f;
-        for (int j = 0; j < MAT_SIZE; j++)
-            G[i][j] = 0.0f;
-    }
-}
+
 
 // — Simple Gaussian elimination for G·v = Ivec —
 void solve_system(int n) {
