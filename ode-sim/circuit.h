@@ -17,6 +17,7 @@ extern "C" {
 #define MAX_NR_ITER 20
 #define NR_TOL      1e-4f
 #define DV_MAX      100.0f
+#define VT_DEFAULT 0.025875f
 
 #define PRINT_LIN   0
 #define PRINT_NL    0

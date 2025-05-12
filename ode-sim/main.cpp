@@ -395,7 +395,7 @@ void parseLine(const std::string& line) {
             nodes.insert(n2);
             nnodes = std::max({nnodes, n1, n2});
 
-            add_diode(n1, n2, is, VT);
+            add_diode(n1, n2, is, VT_DEFAULT);
         } catch (const std::exception& e) {
             throw std::runtime_error("Unexpected arguments for Diode " + diode_name + ": " + e.what());
         }
@@ -569,7 +569,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    std::cout << nnodes << std::endl;
+    stamp_static();
 
     
     output << "time";
