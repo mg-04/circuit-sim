@@ -7,14 +7,15 @@
 #include <stdlib.h>
 #include <math.h>
 
-#define MAT_SIZE     32    // maximum number of nodes
-#define MAX_COMPS    100   // maximum number of components
-#define MAX_NR_ITER  20
-#define NR_TOL       1e-4f
-#define DV_MAX          100.0f
+#define MAT_SIZE    32    // maximum number of nodes
+#define MAX_COMPS   100   // maximum number of components
+#define MAX_NR_ITER 20
+#define NR_TOL      1e-4f
+#define DV_MAX      100.0f
 
+#define PRINT_LIN   0
 #define PRINT_NL    0
-#define PRINT_MAT  0
+#define PRINT_MAT   0
 
 // — Global nodal matrix and RHS —
 extern float G[MAT_SIZE][MAT_SIZE];
@@ -82,9 +83,9 @@ typedef struct {
 } Pmos;
 
 // generic component structure
-typedef enum { STA_T, LIN_T, NL_T } DevType;
+typedef enum { STA_T, LIN_T, NL_T } CompType;
 typedef struct Component {
-    DevType type;
+    CompType type;
     void (*stamp_lin)(struct Component*, float[][MAT_SIZE], float[]);
     void (*stamp_nl) (struct Component*, float[][MAT_SIZE], float[]);
     void (*update)   (struct Component*);
@@ -111,6 +112,8 @@ extern int       nnodes; // number of nodes in the circuit
 
 // stamper and solver
 void clear_system(void);
+void clear_system_sta(void);
+void stamp_static(void);
 void solve_system(int n);
 void update_all(float t);
 

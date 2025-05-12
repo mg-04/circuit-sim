@@ -38,15 +38,16 @@ void setup(void) {
 
 // choose your own header
 void print_header(FILE *f) {
-    fprintf(f, "time,vin,vout\n");
+    fprintf(f, "time,vin,vmid,vout\n");
 }
 
 // choose your own row format
 void print_row(FILE *f) {
     // you have access to t, v[], etc.
-    fprintf(f, "%g,%g,%g\n",
+    fprintf(f, "%g,%g,%g,%g\n",
             t,      // time
             v[1],   
+            v[4],
             v[7]   
     );
 }

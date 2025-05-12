@@ -9,3 +9,4 @@ float sin5 (float t);
 float square5(float t);
 float clk10k(float t);
 float two_tone(float t);
+float ramp5(float t);
