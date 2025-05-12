@@ -1,10 +1,37 @@
 // newton.c
+#include <stddef.h>
+#include <sys/mman.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <stdint.h>
 #include "circuit.h"
+
 
 float G_sta[MAT_SIZE][MAT_SIZE];
 float I_sta[MAT_SIZE];
 float G_lin[MAT_SIZE][MAT_SIZE];
 float I_lin[MAT_SIZE];
+
+int open_fpga(void) {
+    int fd = open("/dev/mem", O_RDWR | O_SYNC);
+    if (fd == -1) {
+        perror("open");
+        exit(1);
+    }
+    return fd;
+}
+
+void* mmap_memory(int fd) {
+    void* virtual_base;
+
+	virtual_base = mmap(NULL, FPGA_AXI_SPAN, PROT_READ | PROT_WRITE, MAP_SHARED, fd, FPGA_AXI_BASE);
+
+	if (virtual_base == MAP_FAILED) {
+		perror("mmap");
+		exit(1);
+	}
+    return virtual_base;
+}
 
 // main loop to do time and nonlinear simulation
 
@@ -53,6 +80,10 @@ void update_all(float t) {
     memcpy(I_lin, Ivec, sizeof Ivec);
     memcpy(v_prev, v, sizeof v);
 
+    int fd = open_fpga();
+    void* virtual_base = mmap_memory(fd);
+    volatile float* fpga_base = (volatile float*)virtual_base;
+
     // 3. Newton-Raphson loop for all nonlinear components
     for (int iter = 0; iter < MAX_NR_ITER; iter++) {
         // 3.1 restore the linear stamps
@@ -71,7 +102,15 @@ void update_all(float t) {
 
         /* solve_system() solves in v, for Gv = I
         G, v, Ivec are all declared globally*/
+        // 3.3.1 write G to FPGA
+        memcpy(fpga_base, G, sizeof(G));
+        // 3.3.2 write Ivec to FPGA
+        memcpy(fpga_base + sizeof(G) / sizeof(float), Ivec, sizeof(Ivec));
+
         solve_system(nnodes);
+        
+        // 3.3.3 read v from FPGA
+        memcpy(v, fpga_base + sizeof(G) / sizeof(float) + sizeof(Ivec) / sizeof(float), sizeof(v));
 
         if (PRINT_MAT)
             print_vector(v, nnodes);
@@ -99,6 +138,14 @@ void update_all(float t) {
         // 3.6 prepare for next iteration
         memcpy(prev_v, v, sizeof prev_v);
     }
+
+    if (munmap(virtual_base, FPGA_AXI_SPAN) == -1) {
+		perror("munmap");
+		close(fd);
+		exit(1);
+	}
+
+	close(fd);
 
     // 4) final update so device states match the converged voltages
     for (int i = 0; i < ncomps; i++) {
