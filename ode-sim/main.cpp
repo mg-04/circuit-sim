@@ -82,10 +82,6 @@ void parseLine(const std::string& line) {
         tokens.push_back(token);
     }
 
-    if (tokens[0] == ".END") {
-        return;
-    }
-
     std::unique_ptr<Component> componentPtr = nullptr;
 
     if (tokens[0] == ".MODEL") {
@@ -454,37 +450,7 @@ void parseLine(const std::string& line) {
         } catch (const std::exception& e) {
             throw std::runtime_error("Unexpected arguments for MOSFET " + mosfet_name + ": " + e.what());
         }
-    }
-    // else if (tokens[0][0] == 'H' || tokens[0][0] == 'F') {
-    //     // current controlled voltage source: Hname N+ N- NC+ NC- Gain
-    //     // voltage controlled current source: Fname N+ N- NC+ NC- Gain
-    //     if (tokens.size() != 7) {
-    //         std::cout << "Error: " << line << std::endl;
-    //         return;
-    //     }
-    //     int n1 = std::stoi(tokens[1]) - 1;
-    //     int n2 = std::stoi(tokens[2]) - 1;
-    //     int n3 = std::stoi(tokens[3]) - 1;
-    //     int n4 = std::stoi(tokens[4]) - 1;
-    //     float gain = convertSPICENumToFloat(tokens[5]);
-
-    //     nodes.insert(n1);   
-    //     nodes.insert(n2);
-    //     nodes.insert(n3);
-    //     nodes.insert(n4);
-
-    //     if (tokens[0][0] == 'H') {
-    //         // Current controlled voltage source
-    //         //component_adders.push_back([n1, n2, n3, n4, gain](int ni) {
-    //             // add_ccvs(n1, n2, n3, n4, ni, gain);
-    //         //});
-    //     } else if (tokens[0][0] == 'F') {
-    //         // Current controlled current source
-    //         // add_cccs(n1, n2, n3, n4, gain);
-    //     }
-    
-    // } 
-    else {
+    } else {
         // something went wrong!
         std::cout << "Not implemented yet or error: " << line << std::endl;
         return;
@@ -514,8 +480,9 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // write header line of csv output file
-
+    float time_step = -1;
+    int nsteps = -1;
+    float start_time = 0;
 
     std::string line;
     // skip first line of input file
@@ -527,9 +494,49 @@ int main(int argc, char **argv) {
         } else if (line[0] == '*') {
             continue;
         } 
+        
+        std::stringstream ss(line);
+        std::string token;
+    
+        std::vector<std::string> tokens;
+        while (ss >> token) {
+            tokens.push_back(token);
+        }
+
+        if (tokens[0] == ".END") {
+            break;
+        }
+        
+        if (tokens[0] == ".TRAN") {
+            if (time_step != -1) {
+                std::cerr << "Error: Conflicting .TRAN statements are specified." << std::endl;
+                return 1;
+            }
+
+            if (tokens.size() < 3 || tokens.size() > 4) {
+                std::cerr << "Error: .TRAN has incorrect number of arguments." << std::endl;
+                return 1;
+            }
+
+            time_step = convertSPICENumToFloat(tokens[1]);
+            float stop_time = convertSPICENumToFloat(tokens[2]);
+            
+            if (tokens.size() == 3) {
+                nsteps = static_cast<int>(stop_time / time_step);
+            } else if (tokens.size() == 4) {
+                start_time = convertSPICENumToFloat(tokens[3]);
+            }
+
+            continue;
+        }
 
         // otherwise we have a valid line so we split the line by whitespace
         parseLine(line);
+    }
+
+    if (time_step < 0 || nsteps < 0) {
+        std::cerr << "Error: .TRAN not found or invalid." << std::endl;
+        return 1;
     }
 
     nnodes++;
@@ -543,23 +550,47 @@ int main(int argc, char **argv) {
         add_component(nnodes++);
     }
 
-    //TODO: replace with actual data from SPICE
-    float time_step = 5e-6f;
-    int nsteps = 15000;
+    std::vector<int> printed_nodes;
+    for (int i = 3; i < argc; i++) {
+        try {
+            int node = std::stoi(argv[i]) - 1;
+            if (node >= 0 && node < nnodes) {
+                printed_nodes.push_back(node);
+            } else {
+                std::cerr << "Invalid node number: " << argv[i] << std::endl;
+            }
+        } catch (const std::invalid_argument&) {
+            std::cerr << "Invalid node number: " << argv[i] << std::endl;
+        }
+    }
+    if (printed_nodes.empty()) {
+        for (int i = 0; i < nnodes; i++) {
+            printed_nodes.push_back(i);
+        }
+    }
+
+    std::cout << nnodes << std::endl;
+
     
     output << "time";
-    for (int i = 0; i < nnodes; i++) {
-        output << "," << "node" << i;
+    for (int i : printed_nodes) {
+        output << "," << "node" << i + 1;
     }
     output << "\n";
 
     for (int n = 0; n < nsteps; n++) {
         t = n * time_step;
         update_all(t);
+
         std::stringstream s;
+
+        if (n * time_step < start_time) {
+            continue;
+        }
+
         s << t;
 
-        for (int i = 0; i < nnodes; i++) {
+        for (int i : printed_nodes) {
             s << "," << v[i];
         }
         s << "\n";

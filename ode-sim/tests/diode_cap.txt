@@ -10,4 +10,6 @@ D1 2 3 diode_model
 C1 3 0 1e-6 5e-6
 R2 3 0 1000.0
 
+.TRAN 5e-6 10
+
 .END
