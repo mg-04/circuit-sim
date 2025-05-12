@@ -68,6 +68,7 @@ void update_all(float t) {
         // 3.3 solve the system
         if (PRINT_MAT)
             print_matrix(G, Ivec, nnodes);
+
         /* solve_system() solves in v, for Gv = I
         G, v, Ivec are all declared globally*/
         solve_system(nnodes);
@@ -83,6 +84,7 @@ void update_all(float t) {
         }
         if (PRINT_MAT)
             printf("iter %d: max_res=%.6g\n", iter, maxdv);
+
         if (maxdv < NR_TOL) {   // converged!
             break;
         }

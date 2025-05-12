@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 float step5(float t)  { return t >= 1e-3f ? 5.0f : 0.0f; }
+
 float dc5  (float t)  { (void)t; return 5.0f; }
 float dc10 (float t)  { (void)t; return 10.0f; }
 float sin5 (float t)  { return 5.0f * sinf(2.0f*M_PI*1000*t); }
