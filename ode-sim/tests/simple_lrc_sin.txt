@@ -1,0 +1,10 @@
+* Simple LRC
+
+* Components
+V1 1 0 SIN(5 5 8000)
+R1 1 2 10;
+L1 2 3 1e-3;
+C1 3 0 1e-6;
+
+* End of Netlist
+.END
