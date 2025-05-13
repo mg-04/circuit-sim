@@ -84,6 +84,8 @@ void update_all(float t) {
     void* virtual_base = mmap_memory(fd);
     volatile float* fpga_base = (volatile float*)virtual_base;
 
+    int ret = 0;
+
     // 3. Newton-Raphson loop for all nonlinear components
     for (int iter = 0; iter < MAX_NR_ITER; iter++) {
         // 3.1 restore the linear stamps
@@ -107,8 +109,11 @@ void update_all(float t) {
         // 3.3.2 write Ivec to FPGA
         memcpy(fpga_base + sizeof(G) / sizeof(float), Ivec, sizeof(Ivec));
 
-        solve_system(nnodes);
-        
+        ret = solve_system(nnodes);
+        if (ret != 0) {
+            fprintf(stderr, "Error: solve_system failed with code %d\n", ret);
+        }
+
         // 3.3.3 read v from FPGA
         memcpy(v, fpga_base + sizeof(G) / sizeof(float) + sizeof(Ivec) / sizeof(float), sizeof(v));
 

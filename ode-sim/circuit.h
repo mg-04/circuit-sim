@@ -157,7 +157,7 @@ extern int       nnodes; // number of nodes in the circuit
 void clear_system(void);
 void clear_system_sta(void);
 void stamp_static(void);
-void solve_system(int n);
+int solve_system(int n);
 void update_all(float t);
 
 void print_components(void);
