@@ -16,7 +16,7 @@ volatile unsigned int *axi_pio_read_ptr = NULL;
 int main(int argc, char **argv) {
 	int fd;
 	void *virtual_base;
-	int value;
+	float value;
 	int idx;
 	int read_bool;
 
@@ -36,12 +36,12 @@ int main(int argc, char **argv) {
 	if (argc == 4) {
 		read_bool = atoi(argv[1]);
 		idx = atoi(argv[2]);
-		value = atoi(argv[3]);
+		value = atof(argv[3]);
 	}
 
-	uint32_t *ptr = (uint32_t *) virtual_base;
+	float *ptr = (float *) virtual_base;
 	if (read_bool) {
-		printf("Value of the int at %d index in hex: 0x%08x\n", idx,  ptr[idx]);
+		printf("Value of the float at %d index in hex: %.9g\n", idx,  ptr[idx]);
 	} else {
 		ptr[idx] = value;
 	}
