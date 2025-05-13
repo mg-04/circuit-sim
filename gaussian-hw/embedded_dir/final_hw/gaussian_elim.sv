@@ -178,10 +178,11 @@ typedef enum logic [5:0] {
 		    done = 1'b0;
 		    success = 1'b0;
 		    singular = 1'b0;
-		    start = start_in;
+		    //start = start_in;
 		    state = GS_IDLE;
 		    k = 0;
 	    end
+	    start = start_in;
     end
 
     always_ff @(posedge clock) begin
