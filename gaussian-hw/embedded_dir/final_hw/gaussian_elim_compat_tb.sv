@@ -175,7 +175,10 @@ typedef enum logic [5:0] {
 	 
 	 function [0:0] sub_exception_check(input[31:0] sub_a, input [31:0] sub_b, input [31:0] sub_output);
 	 begin
-	    if(sub_output[30:23] == 8'b1111_1111 || (sub_a == sub_b && sub_output[30:0] != 31'b0) || (fgtf(sub_a,sub_b) ^ (sub_output[31] == 1'b0 && sub_output[30:0] != 31'b0))) begin
+		 if (sub_a[30:0] == 31'b0 && sub_b[30:0] == 31'b0) begin
+                    sub_exception_check = 1'b0;
+	         end
+	    else if(sub_output[30:23] == 8'b1111_1111 || (sub_a == sub_b && sub_output[30:0] != 31'b0) || (fgtf(sub_a,sub_b) ^ (sub_output[31] == 1'b0 && sub_output[30:0] != 31'b0))) begin
 		     sub_exception_check = 1'b1;
 		 end
 		 else begin
