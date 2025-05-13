@@ -4,6 +4,7 @@
 // global nodal matrix, state, and time
 float G[MAT_SIZE][MAT_SIZE];
 float Ivec[MAT_SIZE];
+
 extern float G_sta[MAT_SIZE][MAT_SIZE];
 extern float I_sta[MAT_SIZE];
 extern float G_lin[MAT_SIZE][MAT_SIZE];
@@ -38,6 +39,7 @@ int main(void) {
     clear_system();
     stamp_static();
     clear_system_sta();
+
     for (int n = 0; n < nsteps; n++) {
         t = n * time_step;
         update_all(t);

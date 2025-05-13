@@ -63,7 +63,8 @@ void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
             g_m = beta * Vov * (1 + lambda*(Vds- Vov)) - 0.5f * beta * Vov*Vov *lambda ;
         }
     }
-    //    Ieq = Ids_prev - g_d*Vds_prev - g_m*Vgs_prev
+
+  //    Ieq = Ids_prev - g_d*Vds_prev - g_m*Vgs_prev
     float Ieq = Ids - g_d * Vds - g_m * Vgs;
 
     // 3. stamp on G and I
@@ -75,7 +76,6 @@ void nmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
         Gm[ns][ns] +=  g_d;
         if (nd != -1) Gm[ns][nd] -=  g_d;
     }
-
     if (ng != -1) {
         // injection at drain
         if (nd != -1) {
@@ -162,7 +162,6 @@ void pmos_stamp_nl(Component *c, float Gm[][MAT_SIZE], float I[]) {
         Gm[ns][ns] +=  g_d;
         if (nd != -1) Gm[ns][nd] -=  g_d;
     }
-
     if (ng != -1) {
         // injection at drain
         if (nd != -1) {

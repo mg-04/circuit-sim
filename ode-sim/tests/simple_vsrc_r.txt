@@ -1,0 +1,8 @@
+* Simple Voltage Source and Resistor Circuit
+
+* Components
+V1 1 0 DC 5;
+R1 1 0 1k;
+
+* End of Netlist
+.END
