@@ -25,6 +25,8 @@ int main(void) {
     srand((unsigned)time(NULL));
     memory = malloc(MAT_SIZE * (MAT_SIZE+2) * sizeof(float));
     random_mat_gen(n);
+
+    verilog_prints_matrix(n);
     // copy G to our local solver for validation
     float G[MAT_SIZE][MAT_SIZE];
     float I[MAT_SIZE];
@@ -75,6 +77,22 @@ int main(void) {
             all_ok = 0;
         }
     }
+    printf("\nCase's printlines \n");
+
+    for (int i = 0; i < n; i++) {
+        printf("%.3f \n", read_float(get_v(i)));
+    }
+    //print_matrix_mem(n);
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            printf("%8.4g ", (fabsf(G[i][j]) < 0.0001 ? 0 : G[i][j]));
+        printf(" | %8.4g", v_ref[i]);
+        printf(" | %8.4g\n", I[i]);
+    }
+    printf("\n");
+
+
     if (all_ok) {
         printf("\nPassed on random matrix test.\n");
         return EXIT_SUCCESS;
