@@ -1,0 +1,31 @@
+# Current time Sun May 11 17:04:18 2025
+# ModelSim DE Stack Trace
+# Program = vish
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# 0    0xf7fcb129: '<unknown (@0xf7fcb129)>'
+# 1    0xf7fcb14b: '<unknown (@0xf7fcb14b)>'
+# 2    0x00000283: '<unknown (@0x283)>'
+# 3    0xfffffffd: '<unknown (@0xfffffffd)>'
+# Current time Sun May 11 17:11:40 2025
+# ModelSim DE Stack Trace
+# Program = vish
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# 0    0xf7fcb129: '<unknown (@0xf7fcb129)>'
+# 1    0x00000283: '<unknown (@0x283)>'
+# 2    0xfffffffd: '<unknown (@0xfffffffd)>'
+# Current time Sun May 11 21:02:30 2025
+# ModelSim DE Stack Trace
+# Program = vish
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# 0    0xf7fcb129: '<unknown (@0xf7fcb129)>'
+# 1    0x00000283: '<unknown (@0x283)>'
+# 2    0xfffffffd: '<unknown (@0xfffffffd)>'

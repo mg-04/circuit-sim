@@ -4,73 +4,83 @@
 
 `timescale 1 ps / 1 ps
 module soc_system (
-		input  wire        clk_clk,                      //      clk.clk
-		output wire        hps_hps_io_emac1_inst_TX_CLK, //      hps.hps_io_emac1_inst_TX_CLK
-		output wire        hps_hps_io_emac1_inst_TXD0,   //         .hps_io_emac1_inst_TXD0
-		output wire        hps_hps_io_emac1_inst_TXD1,   //         .hps_io_emac1_inst_TXD1
-		output wire        hps_hps_io_emac1_inst_TXD2,   //         .hps_io_emac1_inst_TXD2
-		output wire        hps_hps_io_emac1_inst_TXD3,   //         .hps_io_emac1_inst_TXD3
-		input  wire        hps_hps_io_emac1_inst_RXD0,   //         .hps_io_emac1_inst_RXD0
-		inout  wire        hps_hps_io_emac1_inst_MDIO,   //         .hps_io_emac1_inst_MDIO
-		output wire        hps_hps_io_emac1_inst_MDC,    //         .hps_io_emac1_inst_MDC
-		input  wire        hps_hps_io_emac1_inst_RX_CTL, //         .hps_io_emac1_inst_RX_CTL
-		output wire        hps_hps_io_emac1_inst_TX_CTL, //         .hps_io_emac1_inst_TX_CTL
-		input  wire        hps_hps_io_emac1_inst_RX_CLK, //         .hps_io_emac1_inst_RX_CLK
-		input  wire        hps_hps_io_emac1_inst_RXD1,   //         .hps_io_emac1_inst_RXD1
-		input  wire        hps_hps_io_emac1_inst_RXD2,   //         .hps_io_emac1_inst_RXD2
-		input  wire        hps_hps_io_emac1_inst_RXD3,   //         .hps_io_emac1_inst_RXD3
-		inout  wire        hps_hps_io_sdio_inst_CMD,     //         .hps_io_sdio_inst_CMD
-		inout  wire        hps_hps_io_sdio_inst_D0,      //         .hps_io_sdio_inst_D0
-		inout  wire        hps_hps_io_sdio_inst_D1,      //         .hps_io_sdio_inst_D1
-		output wire        hps_hps_io_sdio_inst_CLK,     //         .hps_io_sdio_inst_CLK
-		inout  wire        hps_hps_io_sdio_inst_D2,      //         .hps_io_sdio_inst_D2
-		inout  wire        hps_hps_io_sdio_inst_D3,      //         .hps_io_sdio_inst_D3
-		inout  wire        hps_hps_io_usb1_inst_D0,      //         .hps_io_usb1_inst_D0
-		inout  wire        hps_hps_io_usb1_inst_D1,      //         .hps_io_usb1_inst_D1
-		inout  wire        hps_hps_io_usb1_inst_D2,      //         .hps_io_usb1_inst_D2
-		inout  wire        hps_hps_io_usb1_inst_D3,      //         .hps_io_usb1_inst_D3
-		inout  wire        hps_hps_io_usb1_inst_D4,      //         .hps_io_usb1_inst_D4
-		inout  wire        hps_hps_io_usb1_inst_D5,      //         .hps_io_usb1_inst_D5
-		inout  wire        hps_hps_io_usb1_inst_D6,      //         .hps_io_usb1_inst_D6
-		inout  wire        hps_hps_io_usb1_inst_D7,      //         .hps_io_usb1_inst_D7
-		input  wire        hps_hps_io_usb1_inst_CLK,     //         .hps_io_usb1_inst_CLK
-		output wire        hps_hps_io_usb1_inst_STP,     //         .hps_io_usb1_inst_STP
-		input  wire        hps_hps_io_usb1_inst_DIR,     //         .hps_io_usb1_inst_DIR
-		input  wire        hps_hps_io_usb1_inst_NXT,     //         .hps_io_usb1_inst_NXT
-		output wire        hps_hps_io_spim1_inst_CLK,    //         .hps_io_spim1_inst_CLK
-		output wire        hps_hps_io_spim1_inst_MOSI,   //         .hps_io_spim1_inst_MOSI
-		input  wire        hps_hps_io_spim1_inst_MISO,   //         .hps_io_spim1_inst_MISO
-		output wire        hps_hps_io_spim1_inst_SS0,    //         .hps_io_spim1_inst_SS0
-		input  wire        hps_hps_io_uart0_inst_RX,     //         .hps_io_uart0_inst_RX
-		output wire        hps_hps_io_uart0_inst_TX,     //         .hps_io_uart0_inst_TX
-		inout  wire        hps_hps_io_i2c0_inst_SDA,     //         .hps_io_i2c0_inst_SDA
-		inout  wire        hps_hps_io_i2c0_inst_SCL,     //         .hps_io_i2c0_inst_SCL
-		inout  wire        hps_hps_io_i2c1_inst_SDA,     //         .hps_io_i2c1_inst_SDA
-		inout  wire        hps_hps_io_i2c1_inst_SCL,     //         .hps_io_i2c1_inst_SCL
-		inout  wire        hps_hps_io_gpio_inst_GPIO09,  //         .hps_io_gpio_inst_GPIO09
-		inout  wire        hps_hps_io_gpio_inst_GPIO35,  //         .hps_io_gpio_inst_GPIO35
-		inout  wire        hps_hps_io_gpio_inst_GPIO40,  //         .hps_io_gpio_inst_GPIO40
-		inout  wire        hps_hps_io_gpio_inst_GPIO48,  //         .hps_io_gpio_inst_GPIO48
-		inout  wire        hps_hps_io_gpio_inst_GPIO53,  //         .hps_io_gpio_inst_GPIO53
-		inout  wire        hps_hps_io_gpio_inst_GPIO54,  //         .hps_io_gpio_inst_GPIO54
-		inout  wire        hps_hps_io_gpio_inst_GPIO61,  //         .hps_io_gpio_inst_GPIO61
-		output wire [14:0] hps_ddr3_mem_a,               // hps_ddr3.mem_a
-		output wire [2:0]  hps_ddr3_mem_ba,              //         .mem_ba
-		output wire        hps_ddr3_mem_ck,              //         .mem_ck
-		output wire        hps_ddr3_mem_ck_n,            //         .mem_ck_n
-		output wire        hps_ddr3_mem_cke,             //         .mem_cke
-		output wire        hps_ddr3_mem_cs_n,            //         .mem_cs_n
-		output wire        hps_ddr3_mem_ras_n,           //         .mem_ras_n
-		output wire        hps_ddr3_mem_cas_n,           //         .mem_cas_n
-		output wire        hps_ddr3_mem_we_n,            //         .mem_we_n
-		output wire        hps_ddr3_mem_reset_n,         //         .mem_reset_n
-		inout  wire [31:0] hps_ddr3_mem_dq,              //         .mem_dq
-		inout  wire [3:0]  hps_ddr3_mem_dqs,             //         .mem_dqs
-		inout  wire [3:0]  hps_ddr3_mem_dqs_n,           //         .mem_dqs_n
-		output wire        hps_ddr3_mem_odt,             //         .mem_odt
-		output wire [3:0]  hps_ddr3_mem_dm,              //         .mem_dm
-		input  wire        hps_ddr3_oct_rzqin,           //         .oct_rzqin
-		input  wire        reset_reset_n                 //    reset.reset_n
+		input  wire        clk_clk,                      //            clk.clk
+		output wire        hps_hps_io_emac1_inst_TX_CLK, //            hps.hps_io_emac1_inst_TX_CLK
+		output wire        hps_hps_io_emac1_inst_TXD0,   //               .hps_io_emac1_inst_TXD0
+		output wire        hps_hps_io_emac1_inst_TXD1,   //               .hps_io_emac1_inst_TXD1
+		output wire        hps_hps_io_emac1_inst_TXD2,   //               .hps_io_emac1_inst_TXD2
+		output wire        hps_hps_io_emac1_inst_TXD3,   //               .hps_io_emac1_inst_TXD3
+		input  wire        hps_hps_io_emac1_inst_RXD0,   //               .hps_io_emac1_inst_RXD0
+		inout  wire        hps_hps_io_emac1_inst_MDIO,   //               .hps_io_emac1_inst_MDIO
+		output wire        hps_hps_io_emac1_inst_MDC,    //               .hps_io_emac1_inst_MDC
+		input  wire        hps_hps_io_emac1_inst_RX_CTL, //               .hps_io_emac1_inst_RX_CTL
+		output wire        hps_hps_io_emac1_inst_TX_CTL, //               .hps_io_emac1_inst_TX_CTL
+		input  wire        hps_hps_io_emac1_inst_RX_CLK, //               .hps_io_emac1_inst_RX_CLK
+		input  wire        hps_hps_io_emac1_inst_RXD1,   //               .hps_io_emac1_inst_RXD1
+		input  wire        hps_hps_io_emac1_inst_RXD2,   //               .hps_io_emac1_inst_RXD2
+		input  wire        hps_hps_io_emac1_inst_RXD3,   //               .hps_io_emac1_inst_RXD3
+		inout  wire        hps_hps_io_sdio_inst_CMD,     //               .hps_io_sdio_inst_CMD
+		inout  wire        hps_hps_io_sdio_inst_D0,      //               .hps_io_sdio_inst_D0
+		inout  wire        hps_hps_io_sdio_inst_D1,      //               .hps_io_sdio_inst_D1
+		output wire        hps_hps_io_sdio_inst_CLK,     //               .hps_io_sdio_inst_CLK
+		inout  wire        hps_hps_io_sdio_inst_D2,      //               .hps_io_sdio_inst_D2
+		inout  wire        hps_hps_io_sdio_inst_D3,      //               .hps_io_sdio_inst_D3
+		inout  wire        hps_hps_io_usb1_inst_D0,      //               .hps_io_usb1_inst_D0
+		inout  wire        hps_hps_io_usb1_inst_D1,      //               .hps_io_usb1_inst_D1
+		inout  wire        hps_hps_io_usb1_inst_D2,      //               .hps_io_usb1_inst_D2
+		inout  wire        hps_hps_io_usb1_inst_D3,      //               .hps_io_usb1_inst_D3
+		inout  wire        hps_hps_io_usb1_inst_D4,      //               .hps_io_usb1_inst_D4
+		inout  wire        hps_hps_io_usb1_inst_D5,      //               .hps_io_usb1_inst_D5
+		inout  wire        hps_hps_io_usb1_inst_D6,      //               .hps_io_usb1_inst_D6
+		inout  wire        hps_hps_io_usb1_inst_D7,      //               .hps_io_usb1_inst_D7
+		input  wire        hps_hps_io_usb1_inst_CLK,     //               .hps_io_usb1_inst_CLK
+		output wire        hps_hps_io_usb1_inst_STP,     //               .hps_io_usb1_inst_STP
+		input  wire        hps_hps_io_usb1_inst_DIR,     //               .hps_io_usb1_inst_DIR
+		input  wire        hps_hps_io_usb1_inst_NXT,     //               .hps_io_usb1_inst_NXT
+		output wire        hps_hps_io_spim1_inst_CLK,    //               .hps_io_spim1_inst_CLK
+		output wire        hps_hps_io_spim1_inst_MOSI,   //               .hps_io_spim1_inst_MOSI
+		input  wire        hps_hps_io_spim1_inst_MISO,   //               .hps_io_spim1_inst_MISO
+		output wire        hps_hps_io_spim1_inst_SS0,    //               .hps_io_spim1_inst_SS0
+		input  wire        hps_hps_io_uart0_inst_RX,     //               .hps_io_uart0_inst_RX
+		output wire        hps_hps_io_uart0_inst_TX,     //               .hps_io_uart0_inst_TX
+		inout  wire        hps_hps_io_i2c0_inst_SDA,     //               .hps_io_i2c0_inst_SDA
+		inout  wire        hps_hps_io_i2c0_inst_SCL,     //               .hps_io_i2c0_inst_SCL
+		inout  wire        hps_hps_io_i2c1_inst_SDA,     //               .hps_io_i2c1_inst_SDA
+		inout  wire        hps_hps_io_i2c1_inst_SCL,     //               .hps_io_i2c1_inst_SCL
+		inout  wire        hps_hps_io_gpio_inst_GPIO09,  //               .hps_io_gpio_inst_GPIO09
+		inout  wire        hps_hps_io_gpio_inst_GPIO35,  //               .hps_io_gpio_inst_GPIO35
+		inout  wire        hps_hps_io_gpio_inst_GPIO40,  //               .hps_io_gpio_inst_GPIO40
+		inout  wire        hps_hps_io_gpio_inst_GPIO48,  //               .hps_io_gpio_inst_GPIO48
+		inout  wire        hps_hps_io_gpio_inst_GPIO53,  //               .hps_io_gpio_inst_GPIO53
+		inout  wire        hps_hps_io_gpio_inst_GPIO54,  //               .hps_io_gpio_inst_GPIO54
+		inout  wire        hps_hps_io_gpio_inst_GPIO61,  //               .hps_io_gpio_inst_GPIO61
+		output wire [14:0] hps_ddr3_mem_a,               //       hps_ddr3.mem_a
+		output wire [2:0]  hps_ddr3_mem_ba,              //               .mem_ba
+		output wire        hps_ddr3_mem_ck,              //               .mem_ck
+		output wire        hps_ddr3_mem_ck_n,            //               .mem_ck_n
+		output wire        hps_ddr3_mem_cke,             //               .mem_cke
+		output wire        hps_ddr3_mem_cs_n,            //               .mem_cs_n
+		output wire        hps_ddr3_mem_ras_n,           //               .mem_ras_n
+		output wire        hps_ddr3_mem_cas_n,           //               .mem_cas_n
+		output wire        hps_ddr3_mem_we_n,            //               .mem_we_n
+		output wire        hps_ddr3_mem_reset_n,         //               .mem_reset_n
+		inout  wire [31:0] hps_ddr3_mem_dq,              //               .mem_dq
+		inout  wire [3:0]  hps_ddr3_mem_dqs,             //               .mem_dqs
+		inout  wire [3:0]  hps_ddr3_mem_dqs_n,           //               .mem_dqs_n
+		output wire        hps_ddr3_mem_odt,             //               .mem_odt
+		output wire [3:0]  hps_ddr3_mem_dm,              //               .mem_dm
+		input  wire        hps_ddr3_oct_rzqin,           //               .oct_rzqin
+		output wire        mm_bridge_0_s0_waitrequest,   // mm_bridge_0_s0.waitrequest
+		output wire [31:0] mm_bridge_0_s0_readdata,      //               .readdata
+		output wire        mm_bridge_0_s0_readdatavalid, //               .readdatavalid
+		input  wire [0:0]  mm_bridge_0_s0_burstcount,    //               .burstcount
+		input  wire [31:0] mm_bridge_0_s0_writedata,     //               .writedata
+		input  wire [16:0] mm_bridge_0_s0_address,       //               .address
+		input  wire        mm_bridge_0_s0_write,         //               .write
+		input  wire        mm_bridge_0_s0_read,          //               .read
+		input  wire [3:0]  mm_bridge_0_s0_byteenable,    //               .byteenable
+		input  wire        mm_bridge_0_s0_debugaccess,   //               .debugaccess
+		input  wire        reset_reset_n                 //          reset.reset_n
 	);
 
 	wire   [1:0] hps_0_h2f_axi_master_awburst;                     // hps_0:h2f_AWBURST -> mm_interconnect_0:hps_0_h2f_axi_master_awburst
@@ -109,6 +119,16 @@ module soc_system (
 	wire   [2:0] hps_0_h2f_axi_master_awsize;                      // hps_0:h2f_AWSIZE -> mm_interconnect_0:hps_0_h2f_axi_master_awsize
 	wire         hps_0_h2f_axi_master_awvalid;                     // hps_0:h2f_AWVALID -> mm_interconnect_0:hps_0_h2f_axi_master_awvalid
 	wire         hps_0_h2f_axi_master_rvalid;                      // mm_interconnect_0:hps_0_h2f_axi_master_rvalid -> hps_0:h2f_RVALID
+	wire         mm_bridge_0_m0_waitrequest;                       // mm_interconnect_0:mm_bridge_0_m0_waitrequest -> mm_bridge_0:m0_waitrequest
+	wire  [31:0] mm_bridge_0_m0_readdata;                          // mm_interconnect_0:mm_bridge_0_m0_readdata -> mm_bridge_0:m0_readdata
+	wire         mm_bridge_0_m0_debugaccess;                       // mm_bridge_0:m0_debugaccess -> mm_interconnect_0:mm_bridge_0_m0_debugaccess
+	wire  [16:0] mm_bridge_0_m0_address;                           // mm_bridge_0:m0_address -> mm_interconnect_0:mm_bridge_0_m0_address
+	wire         mm_bridge_0_m0_read;                              // mm_bridge_0:m0_read -> mm_interconnect_0:mm_bridge_0_m0_read
+	wire   [3:0] mm_bridge_0_m0_byteenable;                        // mm_bridge_0:m0_byteenable -> mm_interconnect_0:mm_bridge_0_m0_byteenable
+	wire         mm_bridge_0_m0_readdatavalid;                     // mm_interconnect_0:mm_bridge_0_m0_readdatavalid -> mm_bridge_0:m0_readdatavalid
+	wire  [31:0] mm_bridge_0_m0_writedata;                         // mm_bridge_0:m0_writedata -> mm_interconnect_0:mm_bridge_0_m0_writedata
+	wire         mm_bridge_0_m0_write;                             // mm_bridge_0:m0_write -> mm_interconnect_0:mm_bridge_0_m0_write
+	wire   [0:0] mm_bridge_0_m0_burstcount;                        // mm_bridge_0:m0_burstcount -> mm_interconnect_0:mm_bridge_0_m0_burstcount
 	wire         mm_interconnect_0_onchip_memory2_0_s1_chipselect; // mm_interconnect_0:onchip_memory2_0_s1_chipselect -> onchip_memory2_0:chipselect
 	wire  [31:0] mm_interconnect_0_onchip_memory2_0_s1_readdata;   // onchip_memory2_0:readdata -> mm_interconnect_0:onchip_memory2_0_s1_readdata
 	wire  [14:0] mm_interconnect_0_onchip_memory2_0_s1_address;    // mm_interconnect_0:onchip_memory2_0_s1_address -> onchip_memory2_0:address
@@ -116,8 +136,8 @@ module soc_system (
 	wire         mm_interconnect_0_onchip_memory2_0_s1_write;      // mm_interconnect_0:onchip_memory2_0_s1_write -> onchip_memory2_0:write
 	wire  [31:0] mm_interconnect_0_onchip_memory2_0_s1_writedata;  // mm_interconnect_0:onchip_memory2_0_s1_writedata -> onchip_memory2_0:writedata
 	wire         mm_interconnect_0_onchip_memory2_0_s1_clken;      // mm_interconnect_0:onchip_memory2_0_s1_clken -> onchip_memory2_0:clken
-	wire         rst_controller_reset_out_reset;                   // rst_controller:reset_out -> [mm_interconnect_0:onchip_memory2_0_reset1_reset_bridge_in_reset_reset, onchip_memory2_0:reset]
-	wire         rst_controller_reset_out_reset_req;               // rst_controller:reset_req -> onchip_memory2_0:reset_req
+	wire         rst_controller_reset_out_reset;                   // rst_controller:reset_out -> [mm_bridge_0:reset, mm_interconnect_0:mm_bridge_0_reset_reset_bridge_in_reset_reset, onchip_memory2_0:reset]
+	wire         rst_controller_reset_out_reset_req;               // rst_controller:reset_req -> [onchip_memory2_0:reset_req, rst_translator:reset_req_in]
 	wire         rst_controller_001_reset_out_reset;               // rst_controller_001:reset_out -> mm_interconnect_0:hps_0_h2f_axi_master_agent_clk_reset_reset_bridge_in_reset_reset
 	wire         hps_0_h2f_reset_reset;                            // hps_0:h2f_rst_n -> rst_controller_001:reset_in0
 
@@ -307,6 +327,40 @@ module soc_system (
 		.h2f_lw_RREADY            ()                              //                  .rready
 	);
 
+	altera_avalon_mm_bridge #(
+		.DATA_WIDTH        (32),
+		.SYMBOL_WIDTH      (8),
+		.HDL_ADDR_WIDTH    (17),
+		.BURSTCOUNT_WIDTH  (1),
+		.PIPELINE_COMMAND  (1),
+		.PIPELINE_RESPONSE (1)
+	) mm_bridge_0 (
+		.clk              (clk_clk),                        //   clk.clk
+		.reset            (rst_controller_reset_out_reset), // reset.reset
+		.s0_waitrequest   (mm_bridge_0_s0_waitrequest),     //    s0.waitrequest
+		.s0_readdata      (mm_bridge_0_s0_readdata),        //      .readdata
+		.s0_readdatavalid (mm_bridge_0_s0_readdatavalid),   //      .readdatavalid
+		.s0_burstcount    (mm_bridge_0_s0_burstcount),      //      .burstcount
+		.s0_writedata     (mm_bridge_0_s0_writedata),       //      .writedata
+		.s0_address       (mm_bridge_0_s0_address),         //      .address
+		.s0_write         (mm_bridge_0_s0_write),           //      .write
+		.s0_read          (mm_bridge_0_s0_read),            //      .read
+		.s0_byteenable    (mm_bridge_0_s0_byteenable),      //      .byteenable
+		.s0_debugaccess   (mm_bridge_0_s0_debugaccess),     //      .debugaccess
+		.m0_waitrequest   (mm_bridge_0_m0_waitrequest),     //    m0.waitrequest
+		.m0_readdata      (mm_bridge_0_m0_readdata),        //      .readdata
+		.m0_readdatavalid (mm_bridge_0_m0_readdatavalid),   //      .readdatavalid
+		.m0_burstcount    (mm_bridge_0_m0_burstcount),      //      .burstcount
+		.m0_writedata     (mm_bridge_0_m0_writedata),       //      .writedata
+		.m0_address       (mm_bridge_0_m0_address),         //      .address
+		.m0_write         (mm_bridge_0_m0_write),           //      .write
+		.m0_read          (mm_bridge_0_m0_read),            //      .read
+		.m0_byteenable    (mm_bridge_0_m0_byteenable),      //      .byteenable
+		.m0_debugaccess   (mm_bridge_0_m0_debugaccess),     //      .debugaccess
+		.s0_response      (),                               // (terminated)
+		.m0_response      (2'b00)                           // (terminated)
+	);
+
 	soc_system_onchip_memory2_0 onchip_memory2_0 (
 		.clk        (clk_clk),                                          //   clk1.clk
 		.address    (mm_interconnect_0_onchip_memory2_0_s1_address),    //     s1.address
@@ -360,7 +414,17 @@ module soc_system (
 		.hps_0_h2f_axi_master_rready                                      (hps_0_h2f_axi_master_rready),                      //                                                           .rready
 		.clk_0_clk_clk                                                    (clk_clk),                                          //                                                  clk_0_clk.clk
 		.hps_0_h2f_axi_master_agent_clk_reset_reset_bridge_in_reset_reset (rst_controller_001_reset_out_reset),               // hps_0_h2f_axi_master_agent_clk_reset_reset_bridge_in_reset.reset
-		.onchip_memory2_0_reset1_reset_bridge_in_reset_reset              (rst_controller_reset_out_reset),                   //              onchip_memory2_0_reset1_reset_bridge_in_reset.reset
+		.mm_bridge_0_reset_reset_bridge_in_reset_reset                    (rst_controller_reset_out_reset),                   //                    mm_bridge_0_reset_reset_bridge_in_reset.reset
+		.mm_bridge_0_m0_address                                           (mm_bridge_0_m0_address),                           //                                             mm_bridge_0_m0.address
+		.mm_bridge_0_m0_waitrequest                                       (mm_bridge_0_m0_waitrequest),                       //                                                           .waitrequest
+		.mm_bridge_0_m0_burstcount                                        (mm_bridge_0_m0_burstcount),                        //                                                           .burstcount
+		.mm_bridge_0_m0_byteenable                                        (mm_bridge_0_m0_byteenable),                        //                                                           .byteenable
+		.mm_bridge_0_m0_read                                              (mm_bridge_0_m0_read),                              //                                                           .read
+		.mm_bridge_0_m0_readdata                                          (mm_bridge_0_m0_readdata),                          //                                                           .readdata
+		.mm_bridge_0_m0_readdatavalid                                     (mm_bridge_0_m0_readdatavalid),                     //                                                           .readdatavalid
+		.mm_bridge_0_m0_write                                             (mm_bridge_0_m0_write),                             //                                                           .write
+		.mm_bridge_0_m0_writedata                                         (mm_bridge_0_m0_writedata),                         //                                                           .writedata
+		.mm_bridge_0_m0_debugaccess                                       (mm_bridge_0_m0_debugaccess),                       //                                                           .debugaccess
 		.onchip_memory2_0_s1_address                                      (mm_interconnect_0_onchip_memory2_0_s1_address),    //                                        onchip_memory2_0_s1.address
 		.onchip_memory2_0_s1_write                                        (mm_interconnect_0_onchip_memory2_0_s1_write),      //                                                           .write
 		.onchip_memory2_0_s1_readdata                                     (mm_interconnect_0_onchip_memory2_0_s1_readdata),   //                                                           .readdata

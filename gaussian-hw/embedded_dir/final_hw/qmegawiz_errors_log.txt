@@ -1,0 +1,24 @@
+
+
+/homes/user/stud/spring25/jt3577/Final Project/final_hw/fp_div.v
+
+May 05 02PM:02:24>: Failed to generate the synthesis netlist file
+
+/homes/user/stud/spring25/jt3577/Final Project/final_hw/fp_div.v
+
+May 05 02PM:02:46>: Failed to generate the synthesis netlist file
+
+/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_sub.v
+
+May 09 01PM:52:05>: Megafunction FP_FUNCTIONS Intel FPGA IP v21.1 is not listed in any 
+wizard.lst file in the specified library path(s).Wizard launch aborted
+
+/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div.v
+
+May 09 01PM:52:42>: Megafunction FP_FUNCTIONS Intel FPGA IP v21.1 is not listed in any 
+wizard.lst file in the specified library path(s).Wizard launch aborted
+
+/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_mult.v
+
+May 09 01PM:52:47>: Megafunction FP_FUNCTIONS Intel FPGA IP v21.1 is not listed in any 
+wizard.lst file in the specified library path(s).Wizard launch aborted
