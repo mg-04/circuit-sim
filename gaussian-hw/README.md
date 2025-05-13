@@ -21,6 +21,7 @@ Just run `make` and `./main` will go through all current test cases
         - Next 128*4 byres: $v$ (output)
     - `memory` is filled by randomly generated floats
     - `float G[][]`, `float I[]`, `float v[]` are declared on the stack. They will store the reference software program's results. Initially, `G` and `I` are `memcpy()`ed from `memory`'
+
 2. Run Gaussian elimination on both HW and SW
     - If results match, good
     - If results don't match, bad

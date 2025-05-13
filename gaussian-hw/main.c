@@ -127,6 +127,7 @@ void ref_swap(int n, int k, int p, float M[][MAT_SIZE], float I[MAT_SIZE]) {
     I[p] = t;
 }
 
+
 void ref_inner(int k, float G[][MAT_SIZE], float I[MAT_SIZE], int n) {
     for (int i = k+1; i < n; i++) {
         float m = G[i][k] / G[k][k];
@@ -158,6 +159,7 @@ void random_mat_gen(int n) {
     
     // 2) fill I (RHS) with random floats in [-100,100]
     size_t I_base_bytes = (size_t)MAT_SIZE * MAT_SIZE * sizeof(float);
+
     for (int i = 0; i < n; i++) {
         float r = ((float)rand() / RAND_MAX) * 200.0f - 100.0f;
         memcpy(memory + I_base_bytes + i * sizeof(float), &r, sizeof(float));

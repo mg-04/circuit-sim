@@ -57,7 +57,7 @@ void setup(void) {
     // off-chip driver
     add_res(0, 19, 1e4f);
     add_res(19, 10, 1e4f);
-    add_res(10, 6, 1.0f);
+    add_res(10, 6, 0.01f);
     add_cap(6, -1, 3e-8f, time_step);
 
     nnodes = 20;
