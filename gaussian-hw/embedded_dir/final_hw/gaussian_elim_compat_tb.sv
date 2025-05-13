@@ -23,8 +23,8 @@ module gaussian_elim_compat_tb
 	output logic singular_out);
 typedef enum logic [5:0] {
 	GS_IDLE,
-	PF_INIT, PF_READ_DIAG, PF_SCAN_CHECK, PF_READ_VAL, PF_EVALUATE,
-	PS_SWAP_G_A, PS_SWAP_G_B, PS_SWAP_G_WA, PS_SWAP_G_WB,
+	PF_INIT, PF_INIT_MEM_WAIT, PF_READ_DIAG, PF_SCAN_CHECK, PF_READ_VAL, PF_EVALUATE,
+	PS_SWAP_G_A_PRE_BUF, PS_SWAP_G_A, PS_SWAP_G_B, PS_SWAP_G_WA, PS_SWAP_G_WB,
 	PS_SWAP_I_A, PS_SWAP_I_B, PS_SWAP_I_WA, PS_SWAP_I_WB,
 	EL_INIT_READ_PIVOT, EL_INIT_SETUP, EL_READ_AIK, EL_DIV_START, EL_DIV_WAIT,
 	EL_COL_SETUP, EL_READ_COL, EL_READ_ROW, EL_MUL_START, EL_MUL_WAIT,
@@ -153,7 +153,7 @@ typedef enum logic [5:0] {
 
     function [14:0] get_G(input [7:0] i, input [7:0] j);
     begin
-	    get_G = {7'b0,i << (MAT_SHIFT)} + {7'b0,j};
+	    get_G = ({7'b0,i} << (MAT_SHIFT)) + {7'b0,j};
     end
     endfunction
 
@@ -230,11 +230,14 @@ typedef enum logic [5:0] {
 			    PF_INIT: begin
 				    row <= k;
 				    pivot <= k;
-				    state <= PF_READ_DIAG;
+				    state <= PF_INIT_MEM_WAIT;
 
 				    address <= get_G(k,k);
 				    mem_wren <= 1'b0;
 
+			    end
+			    PF_INIT_MEM_WAIT: begin
+				    state <= PF_READ_DIAG;
 			    end
 			    PF_READ_DIAG: begin
 				    max_val <= fabsf(mem_result);
@@ -254,7 +257,7 @@ typedef enum logic [5:0] {
 						    state <= GS_DONE;
 					    end
 					    else begin
-						    state <= PS_SWAP_G_A;
+						    state <= PS_SWAP_G_A_PRE_BUF;
 						    address <= get_G(k,k); //j being updated this cycle to value of k, so must set it to be k,k
 						    mem_wren <= 1'b0;
 
@@ -262,33 +265,44 @@ typedef enum logic [5:0] {
 				    end
 			    end
 			    PF_READ_VAL: begin
-				    val_buf <= fabsf(mem_result);
 				    state <= PF_EVALUATE;
 			    end
 			    PF_EVALUATE: begin
-				    if(fgtf(val_buf,max_val)) begin
-					    max_val <= val_buf;
+				    if(fgtf(fabsf(mem_result),max_val)) begin
+					    max_val <= fabsf(mem_result);
 					    pivot <= row;
 				    end
 				    state <= PF_SCAN_CHECK;
 			    end
+			    PS_SWAP_G_A_PRE_BUF: begin
+				    state <= PS_SWAP_G_A;
+
+				    if(pivot != k) begin
+					    address <= get_G(pivot,j);
+					    mem_wren <= 1'b0;
+				    end
+			    end
 			    PS_SWAP_G_A: begin
 				    if(pivot == k) begin
-					    state <= PS_SWAP_I_A;
-					    address <= get_I(k);
-					    mem_wren <= 1'b0;
+					    state <= EL_INIT_READ_PIVOT;
 				    end
 				    else begin
 					    temp_a <= mem_result;
 					    state <= PS_SWAP_G_B;
-					    address <= get_G(pivot,j);
-					    mem_wren <= 1'b0;
+					    //address <= get_G(pivot,j);
+					    //mem_wren <= 1'b0;
+					    address <= get_G(k,j);
+					    mem_wren <= 1'b1;
+					    mem_data <= mem_result;
 				    end
 			    end
 			    PS_SWAP_G_B: begin
 				    temp_b <= mem_result;
 				    state <= PS_SWAP_G_WA;
-				    address <= get_G(k,j);
+				    //address <= get_G(k,j);
+				    //mem_wren <= 1'b1;
+				    //mem_data <= mem_result;
+				    address <= get_G(pivot,j);
 				    mem_wren <= 1'b1;
 				    mem_data <= mem_result;
 			    end
@@ -296,50 +310,72 @@ typedef enum logic [5:0] {
 				    //write performed
 				    //mem_wren <= 1'b0;
 				    state <= PS_SWAP_G_WB;
-				    address <= get_G(pivot,j);
-				    mem_wren <= 1'b1;
-				    mem_data <= temp_a;
+				    //address <= get_G(pivot,j);
+				    //mem_wren <= 1'b1;
+				    //mem_data <= temp_a;
+				    if(j + 8'b1 < n) begin
+					    address <= get_G(k,j + 8'b1);
+					    mem_wren <= 1'b0;
+
+				    end
+				    else begin
+					    address <= get_I(k);
+					    mem_wren <= 1'b0;
+				    end
 			    end
 			    PS_SWAP_G_WB: begin
 				    //write performed
 				    j <= j + 8'b1;
 				    if(j + 8'b1 < n) begin
 					    state <= PS_SWAP_G_A;
-					    address <= get_G(k,j + 8'b1);
+					    //address <= get_G(k,j + 8'b1);
+					    //mem_wren <= 1'b0;
+					    address <= get_G(pivot,j + 8'b1);
 					    mem_wren <= 1'b0;
 				    end
 				    else begin
 					    state <= PS_SWAP_I_A;
-					    address <= get_I(k);
+					    //address <= get_I(k);
+					    //mem_wren <= 1'b0;
+					    address <= get_I(pivot);
 					    mem_wren <= 1'b0;
 				    end
 			    end
 			    PS_SWAP_I_A: begin
 				    temp_a <= mem_result;
 				    state <= PS_SWAP_I_B;
-				    address <= get_I(pivot);
-				    mem_wren <= 1'b0;
+				    //address <= get_I(pivot);
+				    //mem_wren <= 1'b0;
+				    address <= get_I(k);
+				    mem_wren <= 1'b1;
+				    mem_data <= mem_result;
 			    end
 			    PS_SWAP_I_B: begin
 				    temp_b <= mem_result;
+				    mem_data <= mem_result;
 				    state <= PS_SWAP_I_WA;
-				    address <= get_I(k);
+				    //address <= get_I(k);
+				    //mem_wren <= 1'b1;
+				    //mem_data <= mem_result; //temp_b gets set that cycle, must use mem_result
+				    address <= get_I(pivot);
 				    mem_wren <= 1'b1;
-				    mem_data <= mem_result; //temp_b gets set that cycle, must use mem_result
+				    mem_data <= temp_a;
 			    end
 			    PS_SWAP_I_WA: begin
 				    //write performed
 				    //mem_wren <= 1'b0;
 				    state <= PS_SWAP_I_WB;
-				    address <= get_I(pivot);
-				    mem_wren <= 1'b1;
-				    mem_data <= temp_a;
+				    //address <= get_I(pivot);
+				    //mem_wren <= 1'b1;
+				    //mem_data <= temp_a;
+				    address <= get_G(k,k);
+				    mem_wren <= 1'b0;
 			    end
 			    PS_SWAP_I_WB: begin
 				    //write performed
-				    mem_wren <= 1'b0;
+				    //mem_wren <= 1'b0;
 				    state <= EL_INIT_READ_PIVOT;
-				    address <= get_G(k,k);
+				    //address <= get_G(k,k);
 				    //mem_wren <= 1'b0;
 			    end
 
