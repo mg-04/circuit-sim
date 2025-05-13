@@ -719,8 +719,8 @@ typedef enum logic [5:0] {
 				    bj <= bj + 8'b1;
 				    if(bj + 8'b1 < n) begin
 					    state <= BS_READ_A;
-					    //address <= get_G(bi,bj + 8'b1);
-					    //mem_wren <= 1'b0;
+					    address <= get_v(bj + 8'b1);
+					    mem_wren <= 1'b0;
 				    end
 				    else begin
 					    state <= BS_READ_DIAG;
