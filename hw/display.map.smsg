@@ -1,0 +1,6 @@
+Info (10281): Verilog HDL Declaration information at display.sv(4): object "HEX5" differs only in case from object "hex5" in the same scope File: /homes/user/stud/spring24/asy2130/circuit-sim/hw/display.sv Line: 4
+Info (10281): Verilog HDL Declaration information at display.sv(3): object "HEX4" differs only in case from object "hex4" in the same scope File: /homes/user/stud/spring24/asy2130/circuit-sim/hw/display.sv Line: 3
+Info (10281): Verilog HDL Declaration information at display.sv(3): object "HEX3" differs only in case from object "hex3" in the same scope File: /homes/user/stud/spring24/asy2130/circuit-sim/hw/display.sv Line: 3
+Info (10281): Verilog HDL Declaration information at display.sv(3): object "HEX2" differs only in case from object "hex2" in the same scope File: /homes/user/stud/spring24/asy2130/circuit-sim/hw/display.sv Line: 3
+Info (10281): Verilog HDL Declaration information at display.sv(3): object "HEX1" differs only in case from object "hex1" in the same scope File: /homes/user/stud/spring24/asy2130/circuit-sim/hw/display.sv Line: 3
+Info (10281): Verilog HDL Declaration information at display.sv(3): object "HEX0" differs only in case from object "hex0" in the same scope File: /homes/user/stud/spring24/asy2130/circuit-sim/hw/display.sv Line: 3

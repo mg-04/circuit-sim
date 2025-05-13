@@ -66,7 +66,17 @@ module soc_system (
 	hps_ddr3_mem_odt,
 	hps_ddr3_mem_dm,
 	hps_ddr3_oct_rzqin,
-	reset_reset_n);	
+	reset_reset_n,
+	mm_bridge_0_s0_waitrequest,
+	mm_bridge_0_s0_readdata,
+	mm_bridge_0_s0_readdatavalid,
+	mm_bridge_0_s0_burstcount,
+	mm_bridge_0_s0_writedata,
+	mm_bridge_0_s0_address,
+	mm_bridge_0_s0_write,
+	mm_bridge_0_s0_read,
+	mm_bridge_0_s0_byteenable,
+	mm_bridge_0_s0_debugaccess);	
 
 	input		clk_clk;
 	output		hps_hps_io_emac1_inst_TX_CLK;
@@ -135,4 +145,14 @@ module soc_system (
 	output	[3:0]	hps_ddr3_mem_dm;
 	input		hps_ddr3_oct_rzqin;
 	input		reset_reset_n;
+	output		mm_bridge_0_s0_waitrequest;
+	output	[31:0]	mm_bridge_0_s0_readdata;
+	output		mm_bridge_0_s0_readdatavalid;
+	input	[0:0]	mm_bridge_0_s0_burstcount;
+	input	[31:0]	mm_bridge_0_s0_writedata;
+	input	[16:0]	mm_bridge_0_s0_address;
+	input		mm_bridge_0_s0_write;
+	input		mm_bridge_0_s0_read;
+	input	[3:0]	mm_bridge_0_s0_byteenable;
+	input		mm_bridge_0_s0_debugaccess;
 endmodule

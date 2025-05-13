@@ -187,6 +187,7 @@ module soc_system_top(
  output [7:0]  VGA_R,
  output        VGA_SYNC_N,
  output        VGA_VS
+);
 
  ///////// OCM /////////
  wire	[14:0] 	ocm0_addr;
@@ -195,8 +196,7 @@ module soc_system_top(
  wire		ocm0_write;
  wire	[31: 0]	ocm0_readdata;
  wire	[31: 0]	ocm0_writedata;
-
-);
+ 
    assign ocm0_addr      = 15'd0;   
    assign ocm0_chip      = 1'b1;   
    assign ocm0_clk_enab  = 1'b1; 
@@ -282,12 +282,10 @@ module soc_system_top(
      .hps_hps_io_gpio_inst_GPIO54  ( HPS_KEY ),
      .hps_hps_io_gpio_inst_GPIO61  ( HPS_GSENSOR_INT ),
 
-     .onchip_memory2_0_s1_address	(ocm0_addr),		
-     .onchip_memory2_0_s1_chipselect	(ocm0_chip),	
-     .onchip_memory2_0_s1_clken		(ocm0_clk_enab),
-     .onchip_memory2_0_s1_write		(ocm0_write),
-     .onchip_memory2_0_s1_readdata	(ocm0_readdata),	
-     .onchip_memory2_0_s1_writedata	(ocm0_writedata)
+     .mm_bridge_0_s0_address	(ocm0_addr),		
+     .mm_bridge_0_s0_write		(ocm0_write),
+     .mm_bridge_0_s0_readdata	(ocm0_readdata),	
+     .mm_bridge_0_s0_writedata	(ocm0_writedata)
   );
 
 
