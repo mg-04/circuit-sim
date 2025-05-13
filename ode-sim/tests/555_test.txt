@@ -101,6 +101,6 @@ R7 10 6 0.01
 * add_cap(6, -1, 3e-8f, time_step);
 C1 6 0 3e-8
 
-.TRAN 5e-6 0.50
+.TRAN 5e-6 0.05
 
 .END

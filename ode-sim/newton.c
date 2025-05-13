@@ -33,6 +33,14 @@ void* mmap_memory(int fd) {
     return virtual_base;
 }
 
+int my_memcpy(volatile float* source, volatile float* dest, size_t size) {
+	size_t num_floats = size / sizeof(float);
+	for (size_t i = 0; i < num_floats; i++) {
+		dest[i] = source[i];
+	}
+	return 0;
+}
+
 // main loop to do time and nonlinear simulation
 
 /* zero G and Ivec */
@@ -103,14 +111,15 @@ void update_all(float t) {
         /* solve_system() solves in v, for Gv = I
         G, v, Ivec are all declared globally*/
         // 3.3.1 write G to FPGA
-        memcpy(fpga_base, G, sizeof(G));
+        my_memcpy(fpga_base, (volatile float*)G, sizeof(G));
+	
         // 3.3.2 write Ivec to FPGA
-        memcpy(fpga_base + sizeof(G) / sizeof(float), Ivec, sizeof(Ivec));
+        my_memcpy(fpga_base + sizeof(G) / sizeof(float), Ivec, sizeof(Ivec));
 
         solve_system(nnodes);
         
         // 3.3.3 read v from FPGA
-        memcpy(v, fpga_base + sizeof(G) / sizeof(float) + sizeof(Ivec) / sizeof(float), sizeof(v));
+        my_memcpy(v, fpga_base + sizeof(G) / sizeof(float) + sizeof(Ivec) / sizeof(float), sizeof(v));
 
         if (PRINT_MAT)
             print_vector(v, nnodes);
