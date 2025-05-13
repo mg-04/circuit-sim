@@ -135,10 +135,10 @@ typedef enum logic [5:0] {
     function [0:0] fgtf(input [31:0] a, input [31:0] b);
     begin
 	    fgtf = (a[31] == 1'b0 && b[31] == 1'b1) ||
-			(a[31] == 1'b0 &&
+			(a[31] == 1'b0 && b[31] == 1'b0 &&
 			(a[30:23] > b[30:23] || 
 			(a[30:23] == b[30:23] && a[22:0] > b[22:0]))) ||
-			(a[31] == 1'b1 && 
+			(a[31] == 1'b1 && b[31] == 1'b1 && 
 			(a[30:23] < b[30:23] ||
 			(a[30:23] == b[30:23] && a[22:0] < b[22:0])));
     end
@@ -381,6 +381,7 @@ typedef enum logic [5:0] {
 			    end
 			    EL_INIT_SETUP: begin
 				    if(fbig(fabsf(pivot_val))) begin
+					    singular <= 1'b1;
 					    state <= GS_DONE;
 				    end
 				    else begin
@@ -671,7 +672,8 @@ typedef enum logic [5:0] {
 						    state <= GS_FAILED;
 					    end
 					    else begin
-						    //sum <= mul_output;
+						    //sum <= mul_outpusim:/gaussian_elim_tb/test/start
+
 						    state <= BS_SUB_START;
 
 
