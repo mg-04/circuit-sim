@@ -187,7 +187,21 @@ module soc_system_top(
  output [7:0]  VGA_R,
  output        VGA_SYNC_N,
  output        VGA_VS
+
+ ///////// OCM /////////
+ wire	[14:0] 	ocm0_addr;
+ wire		ocm0_chip;
+ wire		ocm0_clk_enab;
+ wire		ocm0_write;
+ wire	[31: 0]	ocm0_readdata;
+ wire	[31: 0]	ocm0_writedata;
+
 );
+   assign ocm0_addr      = 15'd0;   
+   assign ocm0_chip      = 1'b1;   
+   assign ocm0_clk_enab  = 1'b1; 
+   assign ocm0_write     = 1'b0;  
+   assign ocm0_writedata = 32'h0;   
 
    soc_system soc_system0(
      .clk_clk                      ( CLOCK_50 ),
@@ -267,17 +281,26 @@ module soc_system_top(
      .hps_hps_io_gpio_inst_GPIO53  ( HPS_LED ),
      .hps_hps_io_gpio_inst_GPIO54  ( HPS_KEY ),
      .hps_hps_io_gpio_inst_GPIO61  ( HPS_GSENSOR_INT ),
-     
-     .vga_r (VGA_R),
-     .vga_g (VGA_G),
-     .vga_b (VGA_B),
-     .vga_clk (VGA_CLK),
-     .vga_hs (VGA_HS),
-     .vga_vs (VGA_VS),
-     .vga_blank_n (VGA_BLANK_N),
-     .vga_sync_n (VGA_SYNC_N)   
+
+     .onchip_memory2_0_s1_address	(ocm0_addr),		
+     .onchip_memory2_0_s1_chipselect	(ocm0_chip),	
+     .onchip_memory2_0_s1_clken		(ocm0_clk_enab),
+     .onchip_memory2_0_s1_write		(ocm0_write),
+     .onchip_memory2_0_s1_readdata	(ocm0_readdata),	
+     .onchip_memory2_0_s1_writedata	(ocm0_writedata)
   );
 
+
+  display display0(
+    .value(ocm0_readdata),
+   .HEX0(HEX0),
+   .HEX1(HEX1),
+   .HEX2(HEX2),
+   .HEX3(HEX3),
+   .HEX4(HEX4),
+   .HEX5(HEX5)
+
+  );
    // The following quiet the "no driver" warnings for output
    // pins and should be removed if you use any of these peripherals
 
@@ -305,12 +328,12 @@ module soc_system_top(
    assign GPIO_0 = SW[1] ? { 36{ SW[0] } } : { 36{ 1'bZ } };
    assign GPIO_1 = SW[1] ? { 36{ SW[0] } } : { 36{ 1'bZ } };   
 
-   assign HEX0 = { 7{ SW[1] } };
-   assign HEX1 = { 7{ SW[2] } };
-   assign HEX2 = { 7{ SW[3] } };
-   assign HEX3 = { 7{ SW[4] } };
-   assign HEX4 = { 7{ SW[5] } };
-   assign HEX5 = { 7{ SW[6] } };
+   // assign HEX0 = { 7{ SW[1] } };
+   // assign HEX1 = { 7{ SW[2] } };
+   // assign HEX2 = { 7{ SW[3] } };
+   // assign HEX3 = { 7{ SW[4] } };
+   // assign HEX4 = { 7{ SW[5] } };
+   // assign HEX5 = { 7{ SW[6] } };
 
    assign IRDA_TXD = SW[0];
 
