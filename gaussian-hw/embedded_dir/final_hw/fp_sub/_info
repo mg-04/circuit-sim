@@ -1,0 +1,33 @@
+m255
+K4
+z2
+!s11e vcom 2024.2 2024.05, May 20 2024
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 d/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw
+Pdspba_library_package
+DPx3 std 6 textio 0 22 zE1`LPoLg^DX3Oz^4Fj1K3
+DPx4 ieee 14 std_logic_1164 0 22 cVAk:aDinOX8^VGI1ekP<3
+!i122 0
+w1747010925
+R0
+8/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_sub/dspba_library_package.vhd
+F/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_sub/dspba_library_package.vhd
+l0
+L17 56
+VBR>POS?lYMFEh0n7ZZT3B0
+!s100 @e;XE0e^oAdIdzY=Rc];H3
+OP;C;2024.2;79
+31
+!s110 1747011719
+!i10b 1
+!s108 1747011719.000000
+!s90 -reportprogress|300|-93|-work|fp_sub|/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_sub/dspba_library_package.vhd|
+!s107 /homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_sub/dspba_library_package.vhd|
+!i113 1
+o-93 -work fp_sub
+tExplicit 1 CvgOpt 0

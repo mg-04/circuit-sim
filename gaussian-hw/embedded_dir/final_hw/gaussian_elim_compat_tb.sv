@@ -28,9 +28,9 @@ typedef enum logic [5:0] {
 	PS_SWAP_I_A, PS_SWAP_I_B, PS_SWAP_I_WA, PS_SWAP_I_WB,
 	EL_INIT_READ_PIVOT, EL_INIT_SETUP, EL_READ_AIK, EL_DIV_START, EL_DIV_WAIT,
 	EL_COL_SETUP, EL_READ_COL, EL_READ_ROW, EL_MUL_START, EL_MUL_WAIT,
-	EL_SUB_START, EL_SUB_WAIT, EL_WRITE_COL, EL_COL_INCREMENT, EL_ROW_INCREMENT,
-	BS_READ_I, BS_SETUP, BS_READ_A, BS_READ_V, BS_MUL_START, BS_MUL_WAIT,
-	BS_NEXT_CHECK, BS_READ_DIAG, BS_DIV_START, BS_DIV_WAIT, BS_DIV_WRITE, BS_ROW_DEC,
+	EL_SUB_START, EL_SUB_WAIT, EL_SUB_WAIT_BUF, EL_WRITE_COL, EL_COL_INCREMENT, EL_ROW_INCREMENT,
+	BS_READ_I, BS_SETUP, BS_READ_A, BS_READ_V, BS_MUL_START, BS_MUL_WAIT, BS_SUB_START, BS_SUB_WAIT,
+	BS_NEXT_CHECK, BS_READ_DIAG, BS_DIV_START, BS_DIV_WAIT, BS_DIV_WAIT_BUF, BS_DIV_WRITE, BS_ROW_DEC,
 	GS_CHECK_K, GS_DONE, GS_FAILED} state_t;
     state_t state;
 //    state_t next_state;
@@ -47,8 +47,6 @@ typedef enum logic [5:0] {
     logic [31:0] max_val;
     logic [31:0] val_buf;
 
-    logic [31:0] temp_a;
-    logic [31:0] temp_b;
 
     logic [7:0] ei;
     logic [7:0] ej;
@@ -71,7 +69,6 @@ typedef enum logic [5:0] {
 
     logic sub_overflow;
     logic [31:0] sub_output;
-    logic [31:0] sub_result;
     logic sub_underflow;
 
     fp_sub sub_u(
@@ -100,11 +97,7 @@ typedef enum logic [5:0] {
     logic div_en;
     logic [31:0] div_a;
     logic [31:0] div_b;
-    logic div_by_zero;
-    logic div_nan;
-    logic div_overflow;
-    logic [31:0] div_result;
-    logic div_underflow;
+    logic [31:0] div_output;
 
     fp_div div_u(
 	    .clk(clock),
@@ -112,7 +105,7 @@ typedef enum logic [5:0] {
 		 .en(div_en),
 		 .a(div_a),
 		 .b(div_b),
-		 .q(div_result));
+		 .q(div_output));
 
     logic [14:0] address;
     logic [31:0] mem_data;
@@ -182,7 +175,7 @@ typedef enum logic [5:0] {
 	 
 	 function [0:0] sub_exception_check(input[31:0] sub_a, input [31:0] sub_b, input [31:0] sub_output);
 	 begin
-	    if(sub_output[30:23] == 8'b1111_1111 || (sub_a == sub_b && sub_output[30:0] != 31'b0) || (fgtf(sub_a,sub_b) ^ (sub_output[31] == 1'b0))) begin
+	    if(sub_output[30:23] == 8'b1111_1111 || (sub_a == sub_b && sub_output[30:0] != 31'b0) || (fgtf(sub_a,sub_b) ^ (sub_output[31] == 1'b0 && sub_output[30:0] != 31'b0))) begin
 		     sub_exception_check = 1'b1;
 		 end
 		 else begin
@@ -281,28 +274,30 @@ typedef enum logic [5:0] {
 					    address <= get_G(pivot,j);
 					    mem_wren <= 1'b0;
 				    end
+				    else begin
+					    address <= get_G(k,k);
+					    mem_wren <= 1'b0;
+				    end
 			    end
 			    PS_SWAP_G_A: begin
 				    if(pivot == k) begin
 					    state <= EL_INIT_READ_PIVOT;
 				    end
 				    else begin
-					    temp_a <= mem_result;
 					    state <= PS_SWAP_G_B;
 					    //address <= get_G(pivot,j);
 					    //mem_wren <= 1'b0;
-					    address <= get_G(k,j);
+					    address <= get_G(pivot,j);
 					    mem_wren <= 1'b1;
 					    mem_data <= mem_result;
 				    end
 			    end
 			    PS_SWAP_G_B: begin
-				    temp_b <= mem_result;
 				    state <= PS_SWAP_G_WA;
 				    //address <= get_G(k,j);
 				    //mem_wren <= 1'b1;
 				    //mem_data <= mem_result;
-				    address <= get_G(pivot,j);
+				    address <= get_G(k,j);
 				    mem_wren <= 1'b1;
 				    mem_data <= mem_result;
 			    end
@@ -312,7 +307,6 @@ typedef enum logic [5:0] {
 				    state <= PS_SWAP_G_WB;
 				    //address <= get_G(pivot,j);
 				    //mem_wren <= 1'b1;
-				    //mem_data <= temp_a;
 				    if(j + 8'b1 < n) begin
 					    address <= get_G(k,j + 8'b1);
 					    mem_wren <= 1'b0;
@@ -342,24 +336,22 @@ typedef enum logic [5:0] {
 				    end
 			    end
 			    PS_SWAP_I_A: begin
-				    temp_a <= mem_result;
 				    state <= PS_SWAP_I_B;
 				    //address <= get_I(pivot);
 				    //mem_wren <= 1'b0;
-				    address <= get_I(k);
+				    address <= get_I(pivot);
 				    mem_wren <= 1'b1;
 				    mem_data <= mem_result;
 			    end
 			    PS_SWAP_I_B: begin
-				    temp_b <= mem_result;
 				    mem_data <= mem_result;
 				    state <= PS_SWAP_I_WA;
 				    //address <= get_I(k);
 				    //mem_wren <= 1'b1;
 				    //mem_data <= mem_result; //temp_b gets set that cycle, must use mem_result
-				    address <= get_I(pivot);
+				    address <= get_I(k);
 				    mem_wren <= 1'b1;
-				    mem_data <= temp_a;
+				    mem_data <= mem_result;
 			    end
 			    PS_SWAP_I_WA: begin
 				    //write performed
@@ -367,7 +359,6 @@ typedef enum logic [5:0] {
 				    state <= PS_SWAP_I_WB;
 				    //address <= get_I(pivot);
 				    //mem_wren <= 1'b1;
-				    //mem_data <= temp_a;
 				    address <= get_G(k,k);
 				    mem_wren <= 1'b0;
 			    end
@@ -383,6 +374,10 @@ typedef enum logic [5:0] {
 			    EL_INIT_READ_PIVOT: begin
 				    pivot_val <= mem_result;
 				    state <= EL_INIT_SETUP;
+				    if(!fbig(fabsf(mem_result))) begin
+					    address <= get_G(k + 8'b1, k);
+					    mem_wren <= 1'b0;
+				    end
 			    end
 			    EL_INIT_SETUP: begin
 				    if(fbig(fabsf(pivot_val))) begin
@@ -391,8 +386,8 @@ typedef enum logic [5:0] {
 				    else begin
 					    ei <= k + 8'b1;
 					    state <= EL_READ_AIK;
-					    address <= get_G(k + 8'b1, k); //ei changing to value of k + 1 in this cycle
-					    mem_wren <= 1'b0;
+					    //address <= get_G(k + 8'b1, k); //ei changing to value of k + 1 in this cycle
+					    //mem_wren <= 1'b0;
 				    end
 			    end
 			    EL_READ_AIK: begin
@@ -414,29 +409,48 @@ typedef enum logic [5:0] {
 				    //0 OUT LATENCY COUNTER
 			    end
 			    EL_DIV_WAIT: begin
-				    div_en <= 1'b0;
+				    //div_en <= 1'b0;
 				    fp_latency_count <= fp_latency_count + 5'b1;
-				    if(fp_latency_count + 5'b1 == DIV_LATENCY) begin
-					   if(div_by_zero || div_nan || div_overflow || div_underflow) begin
+				    if(fp_latency_count == DIV_LATENCY) begin
+					   div_en <= 1'b0;
+					   if(div_exception_check(div_a,div_b,div_output)) begin
 						   state <= GS_FAILED;
 					   end
 					   else begin
-						   m <= div_result;
 						   state <= EL_COL_SETUP;
+
+						   if(k < n) begin
+					    		address <= get_G(k,k);
+					    		mem_wren <= 1'b0;
+						   end
+				    		   else begin
+					    		address <= get_I(k);
+					    		mem_wren <= 1'b0;
+						   end
 					   end
 				    end
 			    end
 			    EL_COL_SETUP: begin
+				    m <= div_output; 
 				    ej <= k;
 				    state <= EL_READ_COL;
-				    if(k < n) begin
+				    /*if(k < n) begin
 					    address <= get_G(k,k);
 					    mem_wren <= 1'b0;
 				    end
 				    else begin
 					    address <= get_I(k);
 					    mem_wren <= 1'b0;
+				    end*/
+				    if(k < n) begin
+					    address <= get_G(ei,k);
+					    mem_wren <= 1'b0;
 				    end
+				    else begin
+					    address <= get_I(ei);
+					    mem_wren <= 1'b0;
+				    end
+
 			    end
 			    EL_READ_COL: begin
 				    /*if(ej < n) begin
@@ -447,14 +461,14 @@ typedef enum logic [5:0] {
 				    end*/
 				    buf_col <= mem_result;
 				    state <= EL_READ_ROW;
-				    if(ej < n) begin
+				    /*if(ej < n) begin
 					    address <= get_G(ei,ej);
 					    mem_wren <= 1'b0;
 				    end
 				    else begin
 					    address <= get_I(ei);
 					    mem_wren <= 1'b0;
-				    end
+				    end*/
 			    end
 			    EL_READ_ROW: begin
 				    /*if(ej < n) begin
@@ -474,36 +488,38 @@ typedef enum logic [5:0] {
 				    fp_latency_count <= 5'b0;
 			    end
 			    EL_MUL_WAIT: begin
-				    mul_en <= 1'b0;
+				    //mul_en <= 1'b0;
 				    fp_latency_count <= fp_latency_count + 5'b1;
-				    if(fp_latency_count + 5'b1 == MUL_LATENCY) begin
+				    if(fp_latency_count == MUL_LATENCY) begin
 					    //insert basic exception check?,
+					    mul_en <= 1'b0;
 					    if(mul_exception_check(mul_a,mul_b,mul_output)) begin
 						    state <= GS_FAILED;
 					    end
 					    else begin
-						    mul_result <= mul_output;
 						    state <= EL_SUB_START;
 					    end
 				    end
 			    end
 			    EL_SUB_START: begin
 				    sub_a <= buf_row;
-				    sub_b <= mul_result;
+				    sub_b <= mul_output;
 				    sub_en <= 1'b1;
 				    state <= EL_SUB_WAIT;
 				    fp_latency_count <= 5'b0;
 			    end
 			    EL_SUB_WAIT: begin
-				    sub_en <= 1'b0;
+				    //sub_en <= 1'b0;
 				    fp_latency_count <= fp_latency_count + 5'b1;
-				    if(fp_latency_count + 5'b1 == SUB_LATENCY) begin
+				    if(fp_latency_count == SUB_LATENCY) begin
+					    sub_en <= 1'b0;
 					    if(sub_exception_check(sub_a,sub_b,sub_output)) begin
 						    state <= GS_FAILED;
 					    end
 					    else begin
-						    sub_result <= sub_output;
-						    state <= EL_WRITE_COL;
+						    state <= EL_SUB_WAIT_BUF;
+
+
 						    if(ej < n) begin
 							    address <= get_G(ei,ej);
 							    mem_wren <= 1'b1;
@@ -514,8 +530,21 @@ typedef enum logic [5:0] {
 							    mem_wren <= 1'b1;
 							    mem_data <= sub_output;
 						    end
-					    end
+							    end
 				    end
+			    end
+			    EL_SUB_WAIT_BUF: begin
+/*				    if(ej < n) begin
+					    address <= get_G(ei,ej);
+					    mem_wren <= 1'b1;
+					    mem_data <= sub_output;
+				    end
+				    else begin
+					    address <= get_I(ei);
+					    mem_wren <= 1'b1;
+					    mem_data <= sub_output;
+				    end*/
+				    state <= EL_WRITE_COL;
 			    end
 			    EL_WRITE_COL: begin
 				    /*if(ej < n) begin
@@ -524,15 +553,13 @@ typedef enum logic [5:0] {
 				    else begin
 					    //write(get_I(ei), sub_result
 				    end*/
-				    mem_wren <= 1'b0;
+				    //mem_wren <= 1'b0;
 				    state <= EL_COL_INCREMENT;
-			    end
-			    EL_COL_INCREMENT: begin
-				    ej <= ej + 8'b1;
+
 				    if(ej + 8'b1 <= n) begin
-				 	    state <= EL_READ_COL;
 					    if(ej + 8'b1 < n) begin
 						    address <= get_G(k,ej + 8'b1);
+						   // address <= get_G(ei, ej + 8'b1);
 						    mem_wren <= 1'b0;
 					    end
 					    else begin
@@ -540,16 +567,37 @@ typedef enum logic [5:0] {
 						    mem_wren <= 1'b0;
 					    end
 				    end
+			    end
+			    EL_COL_INCREMENT: begin
+				    ej <= ej + 8'b1;
+				    if(ej + 8'b1 <= n) begin
+				 	    state <= EL_READ_COL;
+					    if(ej + 8'b1 < n) begin
+						    address <= get_G(ei,ej + 8'b1);
+						    mem_wren <= 1'b0;
+					    end
+					    else begin
+						    address <= get_I(ei);
+						    mem_wren <= 1'b0;
+					    end
+				    end
 				    else begin
 					    state = EL_ROW_INCREMENT;
+					    if(ei + 8'b1 < n) begin
+						    address <= get_G(ei + 8'b1, k);
+						    mem_wren <= 1'b0; 
+					    end
 				    end
+
+
+
 				 end
 			    EL_ROW_INCREMENT: begin
 				    ei <= ei + 8'b1;
 				    if(ei + 8'b1 < n) begin
 					    state <= EL_READ_AIK;
-					    address <= get_G(ei + 8'b1, k); //ei being incremented in this cycle
-					    mem_wren <= 1'b0;
+					    //address <= get_G(ei + 8'b1, k); //ei being incremented in this cycle
+					    //mem_wren <= 1'b0;
 				    end
 				    else begin
 					    state <= GS_CHECK_K;
@@ -562,6 +610,7 @@ typedef enum logic [5:0] {
 				    end
 				    else begin
 					    bi <= n - 8'b1;
+					    bj <= n;
 					    state <= BS_READ_I;
 					    address <= get_I(n - 8'b1);
 					    mem_wren <= 1'b0;
@@ -569,28 +618,38 @@ typedef enum logic [5:0] {
 
 			    end
 			    BS_READ_I: begin
-				    mem_I <= mem_result;
+				    //mem_I <= mem_result;
 				    state <= BS_SETUP;
+				    if(bj < n) begin
+					    address <= get_G(bi, bj);
+					    mem_wren <= 1'b0;
+				    end
+				    else begin
+					    address <= get_G(bi, bi);
+					    mem_wren <= 1'b0;
+				    end
 			    end
 			    BS_SETUP: begin
-				    sum <= mem_I;
+				    sum <= mem_result;
 				    bj <= bi + 8'b1;
 				    if(bj < n) begin
 					    state <= BS_READ_A;
-					    address <= get_G(bi + 8'b1, bj);
+					    //address <= get_G(bi + 8'b1, bj);
+					    //mem_wren <= 1'b0;
+					    address <= get_v(bi + 8'b1);
 					    mem_wren <= 1'b0;
 				    end
 				    else begin
 					    state <= BS_READ_DIAG;
-					    address <= get_G(bi, bi);
-					    mem_wren <= 1'b0;
+					    //address <= get_G(bi, bi);
+					    //mem_wren <= 1'b0;
 				    end
 			    end
 			    BS_READ_A: begin
 				    mem_A <= mem_result;
 				    state <= BS_READ_V;
-				    address <= get_v(bj);
-				    mem_wren <= 1'b0;
+				    //address <= get_v(bj);
+				    //mem_wren <= 1'b0;
 			    end
 			    BS_READ_V: begin
 				    mem_v <= mem_result;
@@ -604,29 +663,69 @@ typedef enum logic [5:0] {
 				    fp_latency_count <= 5'b0;
 			    end
 			    BS_MUL_WAIT: begin
-				    mul_en <= 1'b0;
+				    //mul_en <= 1'b0;
 				    fp_latency_count <= fp_latency_count + 5'b1;
-				    if(fp_latency_count + 5'b1 == MUL_LATENCY) begin
+				    if(fp_latency_count == MUL_LATENCY) begin
+					    mul_en <= 1'b0;
 					    if(mul_exception_check(mul_a,mul_b,mul_output)) begin
 						    state <= GS_FAILED;
 					    end
 					    else begin
-						    sum <= mul_output;
-						    state <= BS_NEXT_CHECK;
+						    //sum <= mul_output;
+						    state <= BS_SUB_START;
+
+
+						    /*if(bj + 8'b1 < n) begin
+							    address <= get_G(bi,bj + 8'b1);
+							    mem_wren <= 1'b0;
+						    end
+						    else begin
+							    address <= get_G(bi,bi);
+							    mem_wren <= 1'b0;
+						    end*/
 					    end
 				    end
 			    end
+			    BS_SUB_START: begin
+				    sub_a <= sum;
+				    sub_b <= mul_output;
+				    sub_en <= 1'b1;
+				    state <= BS_SUB_WAIT;
+				    fp_latency_count <= 5'b0;
+			    end
+			    BS_SUB_WAIT: begin
+				    fp_latency_count <= fp_latency_count + 5'b1;
+				    if(fp_latency_count == SUB_LATENCY) begin
+					    sub_en <= 1'b0;
+					    if(sub_exception_check(sub_a,sub_b,sub_output)) begin
+						    state <= GS_FAILED;
+					    end
+					    else begin
+						    state <= BS_NEXT_CHECK;
+						sum <= sub_output;
+						    if(bj + 8'b1 < n) begin
+							    address <= get_G(bi,bj + 8'b1);
+							    mem_wren <= 1'b0;
+						    end
+						    else begin
+							    address <= get_G(bi,bi);
+							    mem_wren <= 1'b0;
+						    end
+					    end
+				    end
+			    end
+
 			    BS_NEXT_CHECK: begin
 				    bj <= bj + 8'b1;
 				    if(bj + 8'b1 < n) begin
 					    state <= BS_READ_A;
-					    address <= get_G(bi,bj + 8'b1);
-					    mem_wren <= 1'b0;
+					    //address <= get_G(bi,bj + 8'b1);
+					    //mem_wren <= 1'b0;
 				    end
 				    else begin
 					    state <= BS_READ_DIAG;
-					    address <= get_G(bi,bi);
-					    mem_wren <= 1'b0;
+					    //address <= get_G(bi,bi);
+					    //mem_wren <= 1'b0;
 				    end
 			    end
 			    BS_READ_DIAG: begin
@@ -646,31 +745,45 @@ typedef enum logic [5:0] {
 				    end
 			    end
 			    BS_DIV_WAIT: begin
-				    div_en <= 1'b0;
+				    //div_en <= 1'b0;
 				    fp_latency_count <= fp_latency_count + 5'b1;
-				    if(fp_latency_count + 5'b1 == DIV_LATENCY) begin
-					    if(div_exception_check(div_a,div_b,div_result)) begin
+				    if(fp_latency_count == DIV_LATENCY) begin
+					    div_en <= 1'b0;
+					    if(div_exception_check(div_a,div_b,div_output)) begin
 						    state <= GS_FAILED;
 					    end
 					    else begin
-						    //write(get_v(bi),div_result) performed in next state
-						    state <= BS_DIV_WRITE;
+						    //write(get_v(bi),div_output) performed in next state
+						    state <= BS_DIV_WAIT_BUF;
 						    address <= get_v(bi);
 						    mem_wren <= 1'b1;
-						    mem_data <= div_result;
+						    mem_data <= div_output;
 					    end
 				    end
+			    end
+			    BS_DIV_WAIT_BUF: begin
+				    //address <= get_v(bi);
+				    //mem_wren <= 1'b1;
+				    //mem_data <= div_output;
+
+				    state <= BS_DIV_WRITE;
 			    end
 			    BS_DIV_WRITE: begin
 				    mem_wren <= 1'b0;
 				    state <= BS_ROW_DEC;
+
+				    if(bi - 8'b1 >= 0) begin
+					    address <= get_I(bi - 8'b1);
+					    mem_wren <= 1'b0;
+				    end
 			    end
 			    BS_ROW_DEC: begin
 				    bi <= bi - 8'b1;
+				    bj <= bi;
 				    if(bi - 8'b1 >= 0) begin
 					    state <= BS_READ_I;
-					    address <= get_I(bi - 8'b1);
-					    mem_wren <= 1'b0;
+					    //address <= get_I(bi - 8'b1);
+					    //mem_wren <= 1'b0;
 				    end
 				    else begin
 					    state <= GS_DONE;

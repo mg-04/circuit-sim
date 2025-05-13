@@ -1,0 +1,18 @@
+# Current time Tue May 13 10:05:13 2025
+# ModelSim DE Stack Trace
+# Program = vish
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# 0    0x083f3e1b: 'dstrcat_fullname + 0x1b' in '/tools/mentor/ModelSim/2024.2/modelsim_dlx/linuxpe/vish'
+# 1    0x0840403e: 'wlfPrepareObjStringValue + 0x13e' in '/tools/mentor/ModelSim/2024.2/modelsim_dlx/linuxpe/vish'
+# 2    0x08333cfc: '<unknown (@0x8333cfc)>'
+# 3    0x087a08d8: 'hashIterate2 + 0x38' in '/tools/mentor/ModelSim/2024.2/modelsim_dlx/linuxpe/vish'
+# 4    0x08334280: 'ValueMonitorTimeChange + 0x90' in '/tools/mentor/ModelSim/2024.2/modelsim_dlx/linuxpe/vish'
+# 5    0x0833457f: 'tclprim_ValueMonitorTimeChange + 0xbf' in '/tools/mentor/ModelSim/2024.2/modelsim_dlx/linuxpe/vish'
+# 6    0x08275625: '<unknown (@0x8275625)>'
+# 7    0x085d84ca: '<unknown (@0x85d84ca)>'
+# 8    0xfffffffb: '<unknown (@0xfffffffb)>'
+# End of Stack Trace
+

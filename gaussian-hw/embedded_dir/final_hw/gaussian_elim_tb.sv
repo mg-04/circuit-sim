@@ -99,28 +99,28 @@ address_in = 15'd387;
 mem_data_in = 32'b01000001101100110010000011111100; //   22.39
 #20;
 address_in = 15'd16384;
-mem_data_in = 32'b00000000000000000000000000000000; //       0
-#20;
-address_in = 15'd16385;
-mem_data_in = 32'b00000000000000000000000000000000; //       0
-#20;
-address_in = 15'd16386;
-mem_data_in = 32'b00000000000000000000000000000000; //       0
-#20;
-address_in = 15'd16387;
-mem_data_in = 32'b00000000000000000000000000000000; //       0
-#20;
-address_in = 15'd16512;
 mem_data_in = 32'b11000010100100011000110001111100; //  -72.77
 #20;
-address_in = 15'd16513;
+address_in = 15'd16385;
 mem_data_in = 32'b01000010101000011110100100001111; //   80.96
 #20;
-address_in = 15'd16514;
+address_in = 15'd16386;
 mem_data_in = 32'b01000001010111110110111101101010; //   13.96
 #20;
-address_in = 15'd16515;
+address_in = 15'd16387;
 mem_data_in = 32'b11000010101111101011011111001101; //  -95.36
+#20;
+address_in = 15'd16512;
+mem_data_in = 32'b00000000000000000000000000000000; //       0
+#20;
+address_in = 15'd16513;
+mem_data_in = 32'b00000000000000000000000000000000; //       0
+#20;
+address_in = 15'd16514;
+mem_data_in = 32'b00000000000000000000000000000000; //       0
+#20;
+address_in = 15'd16515;
+mem_data_in = 32'b00000000000000000000000000000000; //       0
 #20;
 		mem_wren_in = 1'b0;
 		start_in = 1'b1;
@@ -130,9 +130,9 @@ mem_data_in = 32'b11000010101111101011011111001101; //  -95.36
 		if(finished == 1'b1) begin
 			$display("Done in 1000000ns");
 			for(i = 15'b0; i < {7'b0,n}; i = i + 1) begin
-				address_in = 128 * 128 + i;
-				#20;
-				$display("%d: %f",address_in,mem_result_out);
+				address_in = 129 * 128 + i;
+				#60;
+				$display("%h: %f, hex: %h",address_in,mem_result_out,mem_result_out);
 				#20;
 			end
 			

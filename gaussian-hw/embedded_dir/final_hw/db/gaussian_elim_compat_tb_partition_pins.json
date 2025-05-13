@@ -1,0 +1,385 @@
+{
+	"partitions" : [
+		{
+			"name" : "Top",
+			"pins" : [
+				{
+					"name" : "mem_result_out[0]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[1]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[2]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[3]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[4]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[5]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[6]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[7]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[8]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[9]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[10]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[11]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[12]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[13]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[14]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[15]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[16]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[17]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[18]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[19]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[20]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[21]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[22]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[23]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[24]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[25]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[26]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[27]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[28]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[29]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[30]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_result_out[31]",
+					"strict" : false
+				},
+				{
+					"name" : "done",
+					"strict" : false
+				},
+				{
+					"name" : "success",
+					"strict" : false
+				},
+				{
+					"name" : "singular_out",
+					"strict" : false
+				},
+				{
+					"name" : "clock",
+					"strict" : false
+				},
+				{
+					"name" : "reset",
+					"strict" : false
+				},
+				{
+					"name" : "start_in",
+					"strict" : false
+				},
+				{
+					"name" : "n[7]",
+					"strict" : false
+				},
+				{
+					"name" : "n[6]",
+					"strict" : false
+				},
+				{
+					"name" : "n[5]",
+					"strict" : false
+				},
+				{
+					"name" : "n[4]",
+					"strict" : false
+				},
+				{
+					"name" : "n[3]",
+					"strict" : false
+				},
+				{
+					"name" : "n[2]",
+					"strict" : false
+				},
+				{
+					"name" : "n[1]",
+					"strict" : false
+				},
+				{
+					"name" : "n[0]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_wren_in",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[14]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[13]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[0]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[0]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[1]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[2]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[3]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[4]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[5]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[6]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[7]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[8]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[9]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[10]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[11]",
+					"strict" : false
+				},
+				{
+					"name" : "address_in[12]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[1]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[2]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[3]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[4]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[5]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[6]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[7]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[8]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[9]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[10]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[11]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[12]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[13]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[14]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[15]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[16]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[17]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[18]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[19]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[20]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[21]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[22]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[23]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[24]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[25]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[26]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[27]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[28]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[29]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[30]",
+					"strict" : false
+				},
+				{
+					"name" : "mem_data_in[31]",
+					"strict" : false
+				}
+			]
+		}
+	]
+}
