@@ -205,7 +205,20 @@ typedef enum logic [5:0] {
 		    singular_out <= 1'b0;
 		    //start = start_in;
 		    state <= GS_IDLE;
-		    k = 8'd0;
+		    k <= 8'd0;
+			pivot <= 8'd0;
+			row <= 8'd0;
+			j <= 8'd0;
+			max_val <= 32'd0;
+			val_buf <= 32'd0;
+			ei <= 7'd0; ej <= 7'd0; bi <= 7'd0; bj <= 7'd0;
+			pivot_val <= 32'b0;
+			m <= 32'b0; buf_col <= 32'b0; buf_row <= 32'b0;
+			sum <= 32'b0; mem_I <= 32'b0; mem_v <= 32'b0; mem_diag <= 32'b0;
+
+			sub_en <= 1'b0; mul_en <= 1'b0; div_en <= 1'b0;
+			sub_a <= 32'b0; sub_b <= 32'b0; mul_a <= 32'b0; mul_b <= 32'b0; div_a <= 32'b0; div_b <= 32'b0;
+			
 		 end
 	    else begin
 		    singular_out <= singular;
@@ -797,12 +810,15 @@ typedef enum logic [5:0] {
 			    GS_DONE: begin
 				    done <= 1;
 				    success <= 1;
-				    state <= GS_IDLE;
+					// reset only when starting again
+					if (start == 0'b1 || reset == 0'b1)
+				    	state <= GS_IDLE;
 			    end
 			    GS_FAILED: begin
 				    done <= 1;
 				    success <= 0;
-				    state <= GS_IDLE;
+					if (start == 0'b1 || reset == 0'b1)
+				    	state <= GS_IDLE;
 			    end
 		    endcase
 	    end
