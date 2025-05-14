@@ -22,10 +22,11 @@
 typedef struct {
     uint8_t n;         // 8-bit input
     // next byte: 3 flags + 5 bits reserved
-    uint8_t g:1;
-    uint8_t r:1;
+//    uint8_t g:1;
+//    uint8_t r:1;
     uint8_t :6;        // unused
-    
+    uint8_t r:1;
+    uint8_t g:1;    
     
 } gaussian_in_t;
 
@@ -43,7 +44,13 @@ typedef struct {
   gaussian_out_t output;
 } gaussian_arg_t;
 
-#pragma pack(pop)    
+
+void print_in(int);
+
+gaussian_out_t get_out(int);
+
+void set_in(const gaussian_in_t*, int);
+
 
 
 /* TODO: check the sizeof the structs */
@@ -53,4 +60,6 @@ typedef struct {
 /* ioctls and their arguments */
 #define GAUSSIAN_WRITE _IOW(GAUSSIAN_MAGIC, 1, gaussian_arg_t)
 #define GAUSSIAN_READ  _IOR(GAUSSIAN_MAGIC, 2, gaussian_arg_t)
+#pragma pack(pop)    
+
 #endif

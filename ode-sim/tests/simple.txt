@@ -2,10 +2,10 @@
 
 * Components
 I1 1 0 DC 5;
-R1 1 0 1;
-R2 1 0 1;
+R1 1 2 0.5;
+R2 2 0 0.5;
 
-.TRAN 5e-6 0.05
+.TRAN 5e-6 3e-5
 
 * End of Netlist
 .END

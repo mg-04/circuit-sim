@@ -1,0 +1,1 @@
+cmd_/root/circuit-sim/ode-sim/io/gaussian.ko := ld -r  -EL -T ./scripts/module-common.lds -T ./arch/arm/kernel/module.lds  --build-id  -o /root/circuit-sim/ode-sim/io/gaussian.ko /root/circuit-sim/ode-sim/io/gaussian.o /root/circuit-sim/ode-sim/io/gaussian.mod.o ;  true

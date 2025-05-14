@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <stdint.h>
 #include "circuit.h"
-
+#include "gaussian.h"
 
 float G_sta[MAT_SIZE][MAT_SIZE];
 float I_sta[MAT_SIZE];
@@ -37,6 +37,7 @@ int my_memcpy(volatile float* source, volatile float* dest, size_t size) {
 	size_t num_floats = size / sizeof(float);
 	for (size_t i = 0; i < num_floats; i++) {
 		dest[i] = source[i];
+	//	printf("src: %f, dst: %f\n", source[i], dest[i]);
 	}
 	return 0;
 }
@@ -93,9 +94,32 @@ void update_all(float t) {
     volatile float* fpga_base = (volatile float*)virtual_base;
 
     int ret = 0;
+    int gaussian_fd;
+    static const char filename[] = "/dev/gaussian";
 
+    printf("Gaussian Userspace program started\n");
+
+    if ((gaussian_fd = open(filename, O_RDWR)) == -1) {
+        fprintf(stderr, "could not open %s\n", filename);
+        return;
+    }
     // 3. Newton-Raphson loop for all nonlinear components
     for (int iter = 0; iter < MAX_NR_ITER; iter++) {
+
+    	gaussian_in_t in = {
+        	.n = (uint8_t)0,
+        	.g = 0,    // GO
+        	.r = 1     // RESET
+    	};
+    	set_in(&in, gaussian_fd);
+
+    	print_in(gaussian_fd);
+
+	in.r = 0;
+    	set_in(&in, gaussian_fd);
+
+    	print_in(gaussian_fd);
+
         // 3.1 restore the linear stamps
         memcpy(G, G_lin, sizeof G);
         memcpy(Ivec, I_lin, sizeof Ivec);
@@ -113,18 +137,19 @@ void update_all(float t) {
         /* solve_system() solves in v, for Gv = I
         G, v, Ivec are all declared globally*/
         // 3.3.1 write G to FPGA
-        my_memcpy(fpga_base, (volatile float*)G, sizeof(G));
+        my_memcpy((volatile float*)G, fpga_base, sizeof(G));
 	
+	printf("G: %f\n", G[0][0]);	
         // 3.3.2 write Ivec to FPGA
-        my_memcpy(fpga_base + sizeof(G) / sizeof(float), Ivec, sizeof(Ivec));
+        my_memcpy(Ivec, fpga_base + sizeof(G) / sizeof(float), sizeof(Ivec));
 
-        ret = solve_system(nnodes);
+        ret = solve_system(nnodes, gaussian_fd);
         if (ret != 0) {
             fprintf(stderr, "Error: solve_system failed with code %d\n", ret);
         }
 
         // 3.3.3 read v from FPGA
-        my_memcpy(v, fpga_base + sizeof(G) / sizeof(float) + sizeof(Ivec) / sizeof(float), sizeof(v));
+        my_memcpy(fpga_base + (sizeof(G) / sizeof(float)) + (sizeof(Ivec) / sizeof(float)), v, sizeof(v));
 
         if (PRINT_MAT)
             print_vector(v, nnodes);
@@ -160,6 +185,9 @@ void update_all(float t) {
 	}
 
 	close(fd);
+
+    if (gaussian_fd > 0)
+	close(gaussian_fd);
 
     // 4) final update so device states match the converged voltages
     for (int i = 0; i < ncomps; i++) {
