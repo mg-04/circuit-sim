@@ -1,5 +1,23 @@
+/*
+ * Avalon memory-mapped peripheral that generates VGA
+ *
+ * Ming Gong
+* Case Schemmer
+ * Jary Tolentino
+ * Columbia University
+ *
+ * Register map:
+ * 
+ * Byte Offset  7 ... 0   Meaning
+ *        0    |   n   |  Matrix size
+ *        1    | G R   |  Go, reset
+ *        2    | D F S |  Done, failed singular
+ */
+
+
 module gaussian_elim_compat_tb
 	#(parameter 
+		ADDR_W = 2
 	  EPSILON = 32'b00110011110101101011111110010101,
 	  DIV_LATENCY = 11,
           SUB_LATENCY = 2,
@@ -8,10 +26,16 @@ module gaussian_elim_compat_tb
           FLOAT_SHIFT = 2,
           MAT_SIZE = 15'd128)
 	(input clock,
+	input logic master_reset,	// master reset controlled by the host
 
-	input logic start_in,
-	input logic reset,
-	input logic [7:0] n,
+	input logic chipselect,
+	input logic write,
+	input logic read,
+	input logic [ADDR_W-1:0] address,
+	input logic [7:0] writedata,	// write from host to Gaussian
+
+	output logic [7:0] readdata,
+	output logic waitrequest,
 
 	output logic [14:0] address,
 	output logic [31:0] mem_data,
@@ -34,6 +58,13 @@ typedef enum logic [5:0] {
 	GS_CHECK_K, GS_DONE, GS_FAILED} state_t;
     state_t state;
 //    state_t next_state;
+
+	logic [7:0] n;
+	logic start_in;
+	logic reset;		// FSM reset
+
+	// we never stall the bus
+	assign waitrequest = 1'b0;
 
     logic singular;
     logic start;
@@ -197,6 +228,36 @@ typedef enum logic [5:0] {
 		 end
 	 end
 	 endfunction
+
+	// Avalon slave interface
+	always_ff @(posedge clock or posedge master_reset) begin
+		if (master_reset) begin
+			n <= 8'd0;
+			start_in <= 1'b0;
+			reset <= 1'b0;
+		end
+		else if (chipselect && write) begin
+			case (address)
+				2'b0: n <= writedata;
+				2'b1: begin
+					start_in <= writedata[0];
+					reset <= writedata[1];
+				end
+				default;
+			endcase
+		end
+	end
+
+	always_comb begin
+		readdata = 8'd0;
+		if (chipselect && read) begin
+			case (address)
+				2'd2: readdata = {5'b0, singular_out, success, done};
+				default: readdata = 8'b00000110;		// poison with done = 0 but error = 1
+			endcase
+		end
+	end
+
     always_ff @(posedge clock or posedge reset) begin
 	//    start <= start_in;
 	    if(reset) begin
