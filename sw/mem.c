@@ -39,9 +39,9 @@ int main(int argc, char **argv) {
 		value = atoi(argv[3]);
 	}
 
-	uint32_t *ptr = (uint32_t *) virtual_base;
+	float *ptr = (float *) virtual_base;
 	if (read_bool) {
-		printf("Value of the int at %d index in hex: 0x%08x\n", idx,  ptr[idx]);
+		printf("Value of the int at %d index in hex: 0x%f\n", idx,  ptr[idx]);
 	} else {
 		ptr[idx] = value;
 	}
