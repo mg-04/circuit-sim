@@ -65,6 +65,14 @@ static void write_in(gaussian_in_t *in)
 	dev.in = *in;
 }
 
+static void read_out(gaussian_out_t *out)
+{
+    uint8_t oflags = ioread8(OFLAGS(dev.virtbase));
+    out->d = (oflags >> 7) & 1;
+    out->e = (oflags >> 6) & 1;
+    out->s = (oflags >> 5) & 1;
+}
+
 /*
  * Handle ioctl() calls from userspace:
  * Read or write the segments on single digits.
@@ -84,9 +92,10 @@ static long gaussian_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		break;
 
 	case GAUSSIAN_READ:
-	  	vla.output = dev.out;
+		read_out(&vla.output);
+		dev.out = vla.output;  // Optionally cache
 		if (copy_to_user((gaussian_arg_t *) arg, &vla,
-				 sizeof(gaussian_arg_t)))
+						 sizeof(gaussian_arg_t)))
 			return -EACCES;
 		break;
 
