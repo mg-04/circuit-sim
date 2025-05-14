@@ -42,4 +42,17 @@ set_global_assignment -name DEVICE 5CGXFC7C7F23C8
 set_global_assignment -name TOP_LEVEL_ENTITY soc_system_top
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 20.1.0
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "11:38:42  MAY 13, 2025"
-set_global_assignment -name LAST_QUARTUS_VERSION "20.1.0 Standard Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "21.1.0 Lite Edition"
+set_global_assignment -name QIP_FILE fp_sub.qip
+set_global_assignment -name SIP_FILE fp_sub.sip
+set_global_assignment -name QIP_FILE fp_mult.qip
+set_global_assignment -name SIP_FILE fp_mult.sip
+set_global_assignment -name QIP_FILE fp_div.qip
+set_global_assignment -name SIP_FILE fp_div.sip
+set_global_assignment -name SEARCH_PATH "/homes/user/stud/spring24/asy2130/circuit-sim/hw/fp_sub"
+set_global_assignment -name SEARCH_PATH "/homes/user/stud/spring24/asy2130/circuit-sim/hw/fp_mult"
+set_global_assignment -name SEARCH_PATH "/homes/user/stud/spring24/asy2130/circuit-sim/hw/fp_div"
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
+set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"

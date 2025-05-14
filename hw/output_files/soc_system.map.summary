@@ -1,14 +1,14 @@
-Analysis & Synthesis Status : Successful - Tue May 13 14:32:34 2025
+Analysis & Synthesis Status : Successful - Tue May 13 22:55:14 2025
 Quartus Prime Version : 21.1.0 Build 842 10/21/2021 SJ Lite Edition
 Revision Name : soc_system
 Top-level Entity Name : soc_system_top
 Family : Cyclone V
 Logic utilization (in ALMs) : N/A
-Total registers : 631
+Total registers : 2415
 Total pins : 362
 Total virtual pins : 0
-Total block memory bits : 1,048,576
-Total DSP Blocks : 0
+Total block memory bits : 1,082,368
+Total DSP Blocks : 5
 Total HSSI RX PCSs : 0
 Total HSSI PMA RX Deserializers : 0
 Total HSSI TX PCSs : 0

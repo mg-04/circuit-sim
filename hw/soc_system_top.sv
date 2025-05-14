@@ -280,25 +280,10 @@ module soc_system_top(
      .hps_hps_io_gpio_inst_GPIO48  ( HPS_I2C_CONTROL ),
      .hps_hps_io_gpio_inst_GPIO53  ( HPS_LED ),
      .hps_hps_io_gpio_inst_GPIO54  ( HPS_KEY ),
-     .hps_hps_io_gpio_inst_GPIO61  ( HPS_GSENSOR_INT ),
-
-     .mm_bridge_0_s0_address	(ocm0_addr),		
-     .mm_bridge_0_s0_write		(ocm0_write),
-     .mm_bridge_0_s0_readdata	(ocm0_readdata),	
-     .mm_bridge_0_s0_writedata	(ocm0_writedata)
-  );
-
-
-  display display0(
-    .value(ocm0_readdata),
-   .HEX0(HEX0),
-   .HEX1(HEX1),
-   .HEX2(HEX2),
-   .HEX3(HEX3),
-   .HEX4(HEX4),
-   .HEX5(HEX5)
+     .hps_hps_io_gpio_inst_GPIO61  ( HPS_GSENSOR_INT )
 
   );
+
    // The following quiet the "no driver" warnings for output
    // pins and should be removed if you use any of these peripherals
 

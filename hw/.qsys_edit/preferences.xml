@@ -3,11 +3,11 @@
  <debug showDebugMenu="0" />
  <systemtable filter="All Interfaces">
   <columns>
-   <connections preferredWidth="143" />
+   <connections preferredWidth="127" />
    <irq preferredWidth="34" />
   </columns>
  </systemtable>
  <library
-   expandedCategories="Library/Qsys Interconnect/Interrupt,Library/Qsys Interconnect/Tri-State Components,Project,Library/Processors and Peripherals,Library/Qsys Interconnect/Memory-Mapped Alpha,Library/Processors and Peripherals/Co-Processors,Library,Library/Qsys Interconnect/Memory-Mapped,Library/Qsys Interconnect,Library/Processors and Peripherals/Co-Processors/Nios II Custom Instructions" />
- <window width="1863" height="1038" x="0" y="27" />
+   expandedCategories="Library,Library/Basic Functions/On Chip Memory,Project,Library/Basic Functions" />
+ <window width="960" height="1053" x="954" y="27" />
 </preferences>
