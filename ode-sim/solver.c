@@ -36,10 +36,10 @@ gaussian_out_t get_out(void) {
         perror("ioctl(GAUSSIAN_READ) failed");
         exit(1);
     }
-    printf("OUTPUT DONE=%u  E=%u  S=%u\n\n",
-           vla.output.d,
-           vla.output.e,
-           vla.output.s);
+    // printf("OUTPUT DONE=%u  E=%u  S=%u\n\n",
+    //        vla.output.d,
+    //        vla.output.e,
+    //        vla.output.s);
 
     return vla.output;
 }
