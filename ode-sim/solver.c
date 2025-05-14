@@ -96,9 +96,9 @@ int solve_system(int n) {
     printf("Waiting for DONE flag...\n");
     while (1) {
         gaussian_out_t out = get_out();
-        // printf("  DONE=%u  E=%u  S=%u\r",
-        //        out.d, out.e, out.s);
-        // fflush(stdout);
+        printf("  DONE=%u  E=%u  S=%u\r",
+                out.d, out.e, out.s);
+        fflush(stdout);
         if (out.d)
             break;
         usleep(POLL_INTERVAL_US);
