@@ -94,7 +94,7 @@
 # within the Quartus project, and generate a unified
 # script which supports all the Altera IP within the design.
 # ----------------------------------------
-# ACDS 21.1 842 linux 2025.05.13.22:29:11
+# ACDS 21.1 842 linux 2025.05.14.01:22:51
 
 # ----------------------------------------
 # Initialize variables
