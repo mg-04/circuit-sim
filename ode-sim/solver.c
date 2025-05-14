@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "io/gaussian.h"
+#include "gaussian.h"
 #include <sys/ioctl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
