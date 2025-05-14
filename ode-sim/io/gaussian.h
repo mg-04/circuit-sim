@@ -22,11 +22,11 @@
 typedef struct {
     u8 n;         // 8-bit input
     // next byte: 3 flags + 5 bits reserved
-    
-    
-    u8 :6;        // unused
-    u8 r:1;
     u8 g:1;
+    u8 r:1;
+    u8 :6;        // unused
+    
+    
 } gaussian_in_t;
 
 
