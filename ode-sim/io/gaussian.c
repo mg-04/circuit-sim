@@ -37,9 +37,10 @@
 #define DRIVER_NAME "gaussian"
 
 /* Device registers */
-#define N(x) 	  ((x)+0)
-#define IFLAGS(x) ((x)+1)
-#define OFLAGS(x) ((x)+2)
+#define REG_N        0x00
+#define REG_IFLAGS   0x01
+#define REG_OFLAGS   0x02
+
 
 /*
  * Information about our device
@@ -57,17 +58,19 @@ struct gaussian_dev {
  */
 static void write_in(gaussian_in_t *in)
 {
-	iowrite8(in->n, N(dev.virtbase) );
-	u8 iflags;
-	iflags =  (in->g & 0x1)        /* bit 0 */
-				| ((in->r & 0x1) << 1); /* bit 1 */
-	iowrite8(iflags, IFLAGS(dev.virtbase));
+    /* write the 8-bit 'n' parameter */
+    iowrite8(in->n, dev.virtbase + REG_N);
+
+    /* pack g/r flags and write */
+    u8 iflags =  (in->g & 0x1)
+               | ((in->r & 0x1) << 1);
+    iowrite8(iflags, dev.virtbase + REG_IFLAGS);
 	dev.in = *in;
 }
 
 static void read_out(gaussian_out_t *out)
 {
-    uint8_t oflags = ioread8(OFLAGS(dev.virtbase));
+	uint8_t oflags = ioread8(dev.virtbase + REG_OFLAGS);
     out->d = (oflags >> 7) & 1;
     out->e = (oflags >> 6) & 1;
     out->s = (oflags >> 5) & 1;
