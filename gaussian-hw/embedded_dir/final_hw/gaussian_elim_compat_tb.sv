@@ -13,10 +13,10 @@ module gaussian_elim_compat_tb
 	input logic reset,
 	input logic [7:0] n,
 
-	input logic [14:0] address_in,
-	input logic [31:0] mem_data_in,
-	input logic mem_wren_in,
-	output logic [31:0] mem_result_out,
+	output logic [14:0] address,
+	output logic [31:0] mem_data,
+	output logic mem_wren,
+	input logic [31:0] mem_result,
 
 	output logic done,
 	output logic success,
@@ -218,7 +218,7 @@ typedef enum logic [5:0] {
 
 			sub_en <= 1'b0; mul_en <= 1'b0; div_en <= 1'b0;
 			sub_a <= 32'b0; sub_b <= 32'b0; mul_a <= 32'b0; mul_b <= 32'b0; div_a <= 32'b0; div_b <= 32'b0;
-			
+
 		 end
 	    else begin
 		    singular_out <= singular;
@@ -230,10 +230,7 @@ typedef enum logic [5:0] {
 				    if(start_in) begin
 					    state <= PF_INIT;
 				    end
-					 address <= address_in;
-					 mem_data <= mem_data_in;
-					 mem_wren <= mem_wren_in;
-					 mem_result_out <= mem_result;
+			
 					 
 			    end
 			    PF_INIT: begin
