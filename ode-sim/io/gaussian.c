@@ -58,7 +58,7 @@ struct gaussian_dev {
 static void write_in(gaussian_in_t *in)
 {
 	iowrite8(in->n, N(dev.virtbase) );
-	uint8_t iflags =  (in->g & 0x1)        /* bit 0 */
+	u8 iflags =  (in->g & 0x1)        /* bit 0 */
 				| ((in->r & 0x1) << 1); /* bit 1 */
 	iowrite8(iflags, IFLAGS(dev.virtbase));
 	dev.in = *in;
