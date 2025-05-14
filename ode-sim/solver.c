@@ -73,7 +73,7 @@ int solve_system(int n) {
 
     // kick off the hardware
 
-    print_in();
+    
 
     /* Kick off the computation: set size=n, GO=1, RST=0 */
     gaussian_in_t in = {
@@ -83,10 +83,14 @@ int solve_system(int n) {
     };
     set_in(&in);
 
+    print_in();
+
     /* Clear GO so we can detect future runs */
     in.g = 0;   
     /* Warning: GO may hold high for multiple cycles. Make sure HW can handle that */
     set_in(&in);
+
+    print_in();
 
     /* poll until DONE = 1 */
     printf("Waiting for DONE flag...\n");
