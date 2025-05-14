@@ -93,7 +93,6 @@ static long gaussian_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
 
 	case GAUSSIAN_READ:
 		read_out(&vla.output);
-		dev.out = vla.output;  // Optionally cache
 		if (copy_to_user((gaussian_arg_t *) arg, &vla,
 						 sizeof(gaussian_arg_t)))
 			return -EACCES;
