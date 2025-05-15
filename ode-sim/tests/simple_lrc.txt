@@ -6,5 +6,7 @@ R1 1 2 10;
 L1 2 3 1e-3;
 C1 3 0 1e-6;
 
+.TRAN 5e-6 5e-4
+
 * End of Netlist
 .END

@@ -23,6 +23,9 @@ extern "C" {
 #define PRINT_NL    0
 #define PRINT_MAT   0
 
+#define FPGA_AXI_BASE 0xC0000000 // base address for RAM on FPGA
+#define FPGA_AXI_SPAN 0x00020000 // 131072 bytes
+
 // — Global nodal matrix and RHS —
 extern float G[MAT_SIZE][MAT_SIZE];
 extern float Ivec[MAT_SIZE];
@@ -154,7 +157,7 @@ extern int       nnodes; // number of nodes in the circuit
 void clear_system(void);
 void clear_system_sta(void);
 void stamp_static(void);
-void solve_system(int n);
+int solve_system(int n, int fd);
 void update_all(float t);
 
 void print_components(void);

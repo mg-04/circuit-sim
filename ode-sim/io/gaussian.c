@@ -58,10 +58,19 @@ struct gaussian_dev {
 static void write_in(gaussian_in_t *in)
 {
 	iowrite8(in->n, N(dev.virtbase) );
-	uint8_t iflags =  (in->g & 0x1)        /* bit 0 */
+	u8 iflags;
+	iflags =  (in->g & 0x1)        /* bit 0 */
 				| ((in->r & 0x1) << 1); /* bit 1 */
 	iowrite8(iflags, IFLAGS(dev.virtbase));
 	dev.in = *in;
+}
+
+static void read_out(gaussian_out_t *out)
+{
+    uint8_t oflags = ioread8(OFLAGS(dev.virtbase));
+    out->d = (oflags >> 7) & 1;
+    out->e = (oflags >> 6) & 1;
+    out->s = (oflags >> 5) & 1;
 }
 
 /*
@@ -83,9 +92,9 @@ static long gaussian_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		break;
 
 	case GAUSSIAN_READ:
-	  	vla.output = dev.out;
+		read_out(&vla.output);
 		if (copy_to_user((gaussian_arg_t *) arg, &vla,
-				 sizeof(gaussian_arg_t)))
+						 sizeof(gaussian_arg_t)))
 			return -EACCES;
 		break;
 

@@ -1,6 +1,6 @@
 CXX = g++
 CC = gcc
-CFLAGS  := -fsanitize=address -g -Wall -Wextra -O2 -I.
+CFLAGS  := -fsanitize=address -g -Wall -O0 -Wextra -I.
 CXXFLAGS := -fsanitize=address -g -Wall -std=c++17
 
 # your “library” modules + driver

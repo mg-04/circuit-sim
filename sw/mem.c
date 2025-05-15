@@ -16,7 +16,7 @@ volatile unsigned int *axi_pio_read_ptr = NULL;
 int main(int argc, char **argv) {
 	int fd;
 	void *virtual_base;
-	uint32_t value;
+	float value;
 	int idx;
 	int read_bool;
 	char* stopstring;
@@ -37,12 +37,12 @@ int main(int argc, char **argv) {
 	if (argc == 4) {
 		read_bool = atoi(argv[1]);
 		idx = atoi(argv[2]);
-		value = strtoul(argv[3], &stopstring, 10);
+		value = atof(argv[3]);
 	}
 
-	uint32_t *ptr = (uint32_t *) virtual_base;
+	float *ptr = (float *) virtual_base;
 	if (read_bool) {
-		printf("Value of the int at %d index in decimal: %u\n", idx,  ptr[idx]);
+		printf("Value of the int at %d index in float: %f\n", idx,  ptr[idx]);
 	} else {
 		ptr[idx] = value;
 	}

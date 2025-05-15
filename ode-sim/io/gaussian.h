@@ -2,7 +2,7 @@
 #define _GAUSSIAN_H
 
 #include <linux/ioctl.h>
-#include <stdint.h>
+#include <linux/types.h>
 
 /*
  * Register mapping (24b total)
@@ -20,20 +20,26 @@
 #pragma pack(push, 1)    
 
 typedef struct {
-    uint8_t n;         // 8-bit input
+    u8 n;         // 8-bit input
     // next byte: 3 flags + 5 bits reserved
-    uint8_t g:1;
-    uint8_t r:1;
-    uint8_t :6;        // unused
+    //u8 g:1;
+    //u8 r:1;
+    u8 :6;        // unused
+    u8 r:1;
+    u8 g:1;    
+    
 } gaussian_in_t;
 
 
 typedef struct {
     // next byte: 2 flags + 6 bits reserved
-    uint8_t d:1;
-    uint8_t e:1;
-    uint8_t s:1;
-    uint8_t :5;        // unused
+    u8 d:1;
+    u8 e:1;
+    u8 s:1;
+    u8 :5;        // unused
+//    u8 s:1;
+//    u8 e:1;
+//    u8 d:1;
 } gaussian_out_t;
 
 typedef struct {
