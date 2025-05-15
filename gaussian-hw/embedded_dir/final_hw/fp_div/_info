@@ -1,0 +1,164 @@
+m255
+K4
+z2
+!s11e vcom 2024.2 2024.05, May 20 2024
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 d/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw
+Edspba_delay
+Z1 w1747010751
+Z2 DPx4 work 21 dspba_library_package 0 22 3F]UB[93QaKMz9ckIDgf71
+Z3 DPx3 std 6 textio 0 22 zE1`LPoLg^DX3Oz^4Fj1K3
+Z4 DPx4 ieee 14 std_logic_1164 0 22 cVAk:aDinOX8^VGI1ekP<3
+!i122 1
+R0
+Z5 8/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library.vhd
+Z6 F/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library.vhd
+l0
+L18 1
+Vb20PDhbh1gef2Z0^AnMTA0
+!s100 >TY9@l4a>2O5Wd_6jF4:g0
+Z7 OP;C;2024.2;79
+31
+Z8 !s110 1747011720
+!i10b 1
+Z9 !s108 1747011719.000000
+Z10 !s90 -reportprogress|300|-93|-work|fp_div|/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library.vhd|
+!s107 /homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library.vhd|
+!i113 1
+Z11 o-93 -work fp_div
+Z12 tExplicit 1 CvgOpt 0
+Adelay
+R2
+R3
+R4
+DEx4 work 11 dspba_delay 0 22 b20PDhbh1gef2Z0^AnMTA0
+!i122 1
+l37
+L34 51
+V>]<1ciG8SgDM@WRV3OWGi0
+!s100 DAfPXKZhR<Ac>Wg8zYj1H3
+R7
+31
+R8
+!i10b 1
+R9
+R10
+Z13 !s107 /homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library.vhd|
+!i113 1
+R11
+R12
+Pdspba_library_package
+R3
+R4
+!i122 0
+R1
+R0
+8/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library_package.vhd
+F/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library_package.vhd
+l0
+L17 56
+V3F]UB[93QaKMz9ckIDgf71
+!s100 @e;XE0e^oAdIdzY=Rc];H3
+R7
+31
+!s110 1747011718
+!i10b 1
+!s108 1747011718.000000
+!s90 -reportprogress|300|-93|-work|fp_div|/homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library_package.vhd|
+!s107 /homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/fp_div/dspba_library_package.vhd|
+!i113 1
+R11
+R12
+Edspba_pipe
+R1
+Z14 DPx4 ieee 11 numeric_std 0 22 aU^R8eGcicLcUFIaBQSL>3
+R3
+R4
+!i122 1
+R0
+R5
+R6
+l0
+L343 1
+Vb[hNAXk=L3X2zO_]:]G=X1
+!s100 ko3XcgZgdPgSD;SDR?Wmi2
+R7
+31
+R8
+!i10b 1
+R9
+R10
+R13
+!i113 1
+R11
+R12
+Artl
+R14
+R3
+R4
+DEx4 work 10 dspba_pipe 0 22 b[hNAXk=L3X2zO_]:]G=X1
+!i122 1
+l362
+L356 21
+Vmm3mk2X?X`iY[kHUL]A>G2
+!s100 =]hA3YBJaaU9dNBMla?I?2
+R7
+31
+R8
+!i10b 1
+R9
+R10
+R13
+!i113 1
+R11
+R12
+Edspba_sync_reg
+R1
+R2
+R14
+R3
+R4
+!i122 1
+R0
+R5
+R6
+l0
+L93 1
+V<8A<Z_I`aTn?b9n]KB^TN0
+!s100 G`[2Ci2RQWoL`zK>2h>oj2
+R7
+31
+R8
+!i10b 1
+R9
+R10
+R13
+!i113 1
+R11
+R12
+Async_reg
+R2
+R14
+R3
+R4
+DEx4 work 14 dspba_sync_reg 0 22 <8A<Z_I`aTn?b9n]KB^TN0
+!i122 1
+l136
+L117 219
+VjCCmo9OTO>ZRc2oCdYE1S2
+!s100 3CF6gEiK7^`H_<3Ne[inV2
+R7
+31
+R8
+!i10b 1
+R9
+R10
+R13
+!i113 1
+R11
+R12

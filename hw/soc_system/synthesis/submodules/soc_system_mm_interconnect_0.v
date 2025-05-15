@@ -44,141 +44,139 @@ module soc_system_mm_interconnect_0 (
 		output wire        hps_0_h2f_axi_master_rvalid,                                      //                                                           .rvalid
 		input  wire        hps_0_h2f_axi_master_rready,                                      //                                                           .rready
 		input  wire        clk_0_clk_clk,                                                    //                                                  clk_0_clk.clk
+		input  wire        gaussian_0_reset_reset_bridge_in_reset_reset,                     //                     gaussian_0_reset_reset_bridge_in_reset.reset
 		input  wire        hps_0_h2f_axi_master_agent_clk_reset_reset_bridge_in_reset_reset, // hps_0_h2f_axi_master_agent_clk_reset_reset_bridge_in_reset.reset
-		input  wire        onchip_memory2_0_reset1_reset_bridge_in_reset_reset,              //              onchip_memory2_0_reset1_reset_bridge_in_reset.reset
-		output wire [14:0] onchip_memory2_0_s1_address,                                      //                                        onchip_memory2_0_s1.address
-		output wire        onchip_memory2_0_s1_write,                                        //                                                           .write
-		input  wire [31:0] onchip_memory2_0_s1_readdata,                                     //                                                           .readdata
-		output wire [31:0] onchip_memory2_0_s1_writedata,                                    //                                                           .writedata
-		output wire [3:0]  onchip_memory2_0_s1_byteenable,                                   //                                                           .byteenable
-		output wire        onchip_memory2_0_s1_chipselect,                                   //                                                           .chipselect
-		output wire        onchip_memory2_0_s1_clken                                         //                                                           .clken
+		output wire [14:0] gaussian_0_mem_address,                                           //                                             gaussian_0_mem.address
+		output wire        gaussian_0_mem_write,                                             //                                                           .write
+		input  wire [31:0] gaussian_0_mem_readdata,                                          //                                                           .readdata
+		output wire [31:0] gaussian_0_mem_writedata,                                         //                                                           .writedata
+		output wire        gaussian_0_mem_chipselect                                         //                                                           .chipselect
 	);
 
-	wire          rsp_mux_src_valid;                                       // rsp_mux:src_valid -> hps_0_h2f_axi_master_agent:write_rp_valid
-	wire  [158:0] rsp_mux_src_data;                                        // rsp_mux:src_data -> hps_0_h2f_axi_master_agent:write_rp_data
-	wire          rsp_mux_src_ready;                                       // hps_0_h2f_axi_master_agent:write_rp_ready -> rsp_mux:src_ready
-	wire    [1:0] rsp_mux_src_channel;                                     // rsp_mux:src_channel -> hps_0_h2f_axi_master_agent:write_rp_channel
-	wire          rsp_mux_src_startofpacket;                               // rsp_mux:src_startofpacket -> hps_0_h2f_axi_master_agent:write_rp_startofpacket
-	wire          rsp_mux_src_endofpacket;                                 // rsp_mux:src_endofpacket -> hps_0_h2f_axi_master_agent:write_rp_endofpacket
-	wire          rsp_mux_001_src_valid;                                   // rsp_mux_001:src_valid -> hps_0_h2f_axi_master_agent:read_rp_valid
-	wire  [158:0] rsp_mux_001_src_data;                                    // rsp_mux_001:src_data -> hps_0_h2f_axi_master_agent:read_rp_data
-	wire          rsp_mux_001_src_ready;                                   // hps_0_h2f_axi_master_agent:read_rp_ready -> rsp_mux_001:src_ready
-	wire    [1:0] rsp_mux_001_src_channel;                                 // rsp_mux_001:src_channel -> hps_0_h2f_axi_master_agent:read_rp_channel
-	wire          rsp_mux_001_src_startofpacket;                           // rsp_mux_001:src_startofpacket -> hps_0_h2f_axi_master_agent:read_rp_startofpacket
-	wire          rsp_mux_001_src_endofpacket;                             // rsp_mux_001:src_endofpacket -> hps_0_h2f_axi_master_agent:read_rp_endofpacket
-	wire   [31:0] onchip_memory2_0_s1_agent_m0_readdata;                   // onchip_memory2_0_s1_translator:uav_readdata -> onchip_memory2_0_s1_agent:m0_readdata
-	wire          onchip_memory2_0_s1_agent_m0_waitrequest;                // onchip_memory2_0_s1_translator:uav_waitrequest -> onchip_memory2_0_s1_agent:m0_waitrequest
-	wire          onchip_memory2_0_s1_agent_m0_debugaccess;                // onchip_memory2_0_s1_agent:m0_debugaccess -> onchip_memory2_0_s1_translator:uav_debugaccess
-	wire   [29:0] onchip_memory2_0_s1_agent_m0_address;                    // onchip_memory2_0_s1_agent:m0_address -> onchip_memory2_0_s1_translator:uav_address
-	wire    [3:0] onchip_memory2_0_s1_agent_m0_byteenable;                 // onchip_memory2_0_s1_agent:m0_byteenable -> onchip_memory2_0_s1_translator:uav_byteenable
-	wire          onchip_memory2_0_s1_agent_m0_read;                       // onchip_memory2_0_s1_agent:m0_read -> onchip_memory2_0_s1_translator:uav_read
-	wire          onchip_memory2_0_s1_agent_m0_readdatavalid;              // onchip_memory2_0_s1_translator:uav_readdatavalid -> onchip_memory2_0_s1_agent:m0_readdatavalid
-	wire          onchip_memory2_0_s1_agent_m0_lock;                       // onchip_memory2_0_s1_agent:m0_lock -> onchip_memory2_0_s1_translator:uav_lock
-	wire   [31:0] onchip_memory2_0_s1_agent_m0_writedata;                  // onchip_memory2_0_s1_agent:m0_writedata -> onchip_memory2_0_s1_translator:uav_writedata
-	wire          onchip_memory2_0_s1_agent_m0_write;                      // onchip_memory2_0_s1_agent:m0_write -> onchip_memory2_0_s1_translator:uav_write
-	wire    [2:0] onchip_memory2_0_s1_agent_m0_burstcount;                 // onchip_memory2_0_s1_agent:m0_burstcount -> onchip_memory2_0_s1_translator:uav_burstcount
-	wire          onchip_memory2_0_s1_agent_rf_source_valid;               // onchip_memory2_0_s1_agent:rf_source_valid -> onchip_memory2_0_s1_agent_rsp_fifo:in_valid
-	wire  [123:0] onchip_memory2_0_s1_agent_rf_source_data;                // onchip_memory2_0_s1_agent:rf_source_data -> onchip_memory2_0_s1_agent_rsp_fifo:in_data
-	wire          onchip_memory2_0_s1_agent_rf_source_ready;               // onchip_memory2_0_s1_agent_rsp_fifo:in_ready -> onchip_memory2_0_s1_agent:rf_source_ready
-	wire          onchip_memory2_0_s1_agent_rf_source_startofpacket;       // onchip_memory2_0_s1_agent:rf_source_startofpacket -> onchip_memory2_0_s1_agent_rsp_fifo:in_startofpacket
-	wire          onchip_memory2_0_s1_agent_rf_source_endofpacket;         // onchip_memory2_0_s1_agent:rf_source_endofpacket -> onchip_memory2_0_s1_agent_rsp_fifo:in_endofpacket
-	wire          onchip_memory2_0_s1_agent_rsp_fifo_out_valid;            // onchip_memory2_0_s1_agent_rsp_fifo:out_valid -> onchip_memory2_0_s1_agent:rf_sink_valid
-	wire  [123:0] onchip_memory2_0_s1_agent_rsp_fifo_out_data;             // onchip_memory2_0_s1_agent_rsp_fifo:out_data -> onchip_memory2_0_s1_agent:rf_sink_data
-	wire          onchip_memory2_0_s1_agent_rsp_fifo_out_ready;            // onchip_memory2_0_s1_agent:rf_sink_ready -> onchip_memory2_0_s1_agent_rsp_fifo:out_ready
-	wire          onchip_memory2_0_s1_agent_rsp_fifo_out_startofpacket;    // onchip_memory2_0_s1_agent_rsp_fifo:out_startofpacket -> onchip_memory2_0_s1_agent:rf_sink_startofpacket
-	wire          onchip_memory2_0_s1_agent_rsp_fifo_out_endofpacket;      // onchip_memory2_0_s1_agent_rsp_fifo:out_endofpacket -> onchip_memory2_0_s1_agent:rf_sink_endofpacket
-	wire          onchip_memory2_0_s1_agent_rdata_fifo_src_valid;          // onchip_memory2_0_s1_agent:rdata_fifo_src_valid -> onchip_memory2_0_s1_agent_rdata_fifo:in_valid
-	wire   [33:0] onchip_memory2_0_s1_agent_rdata_fifo_src_data;           // onchip_memory2_0_s1_agent:rdata_fifo_src_data -> onchip_memory2_0_s1_agent_rdata_fifo:in_data
-	wire          onchip_memory2_0_s1_agent_rdata_fifo_src_ready;          // onchip_memory2_0_s1_agent_rdata_fifo:in_ready -> onchip_memory2_0_s1_agent:rdata_fifo_src_ready
-	wire          hps_0_h2f_axi_master_agent_write_cp_valid;               // hps_0_h2f_axi_master_agent:write_cp_valid -> router:sink_valid
-	wire  [158:0] hps_0_h2f_axi_master_agent_write_cp_data;                // hps_0_h2f_axi_master_agent:write_cp_data -> router:sink_data
-	wire          hps_0_h2f_axi_master_agent_write_cp_ready;               // router:sink_ready -> hps_0_h2f_axi_master_agent:write_cp_ready
-	wire          hps_0_h2f_axi_master_agent_write_cp_startofpacket;       // hps_0_h2f_axi_master_agent:write_cp_startofpacket -> router:sink_startofpacket
-	wire          hps_0_h2f_axi_master_agent_write_cp_endofpacket;         // hps_0_h2f_axi_master_agent:write_cp_endofpacket -> router:sink_endofpacket
-	wire          router_src_valid;                                        // router:src_valid -> cmd_demux:sink_valid
-	wire  [158:0] router_src_data;                                         // router:src_data -> cmd_demux:sink_data
-	wire          router_src_ready;                                        // cmd_demux:sink_ready -> router:src_ready
-	wire    [1:0] router_src_channel;                                      // router:src_channel -> cmd_demux:sink_channel
-	wire          router_src_startofpacket;                                // router:src_startofpacket -> cmd_demux:sink_startofpacket
-	wire          router_src_endofpacket;                                  // router:src_endofpacket -> cmd_demux:sink_endofpacket
-	wire          hps_0_h2f_axi_master_agent_read_cp_valid;                // hps_0_h2f_axi_master_agent:read_cp_valid -> router_001:sink_valid
-	wire  [158:0] hps_0_h2f_axi_master_agent_read_cp_data;                 // hps_0_h2f_axi_master_agent:read_cp_data -> router_001:sink_data
-	wire          hps_0_h2f_axi_master_agent_read_cp_ready;                // router_001:sink_ready -> hps_0_h2f_axi_master_agent:read_cp_ready
-	wire          hps_0_h2f_axi_master_agent_read_cp_startofpacket;        // hps_0_h2f_axi_master_agent:read_cp_startofpacket -> router_001:sink_startofpacket
-	wire          hps_0_h2f_axi_master_agent_read_cp_endofpacket;          // hps_0_h2f_axi_master_agent:read_cp_endofpacket -> router_001:sink_endofpacket
-	wire          router_001_src_valid;                                    // router_001:src_valid -> cmd_demux_001:sink_valid
-	wire  [158:0] router_001_src_data;                                     // router_001:src_data -> cmd_demux_001:sink_data
-	wire          router_001_src_ready;                                    // cmd_demux_001:sink_ready -> router_001:src_ready
-	wire    [1:0] router_001_src_channel;                                  // router_001:src_channel -> cmd_demux_001:sink_channel
-	wire          router_001_src_startofpacket;                            // router_001:src_startofpacket -> cmd_demux_001:sink_startofpacket
-	wire          router_001_src_endofpacket;                              // router_001:src_endofpacket -> cmd_demux_001:sink_endofpacket
-	wire          onchip_memory2_0_s1_agent_rp_valid;                      // onchip_memory2_0_s1_agent:rp_valid -> router_002:sink_valid
-	wire  [122:0] onchip_memory2_0_s1_agent_rp_data;                       // onchip_memory2_0_s1_agent:rp_data -> router_002:sink_data
-	wire          onchip_memory2_0_s1_agent_rp_ready;                      // router_002:sink_ready -> onchip_memory2_0_s1_agent:rp_ready
-	wire          onchip_memory2_0_s1_agent_rp_startofpacket;              // onchip_memory2_0_s1_agent:rp_startofpacket -> router_002:sink_startofpacket
-	wire          onchip_memory2_0_s1_agent_rp_endofpacket;                // onchip_memory2_0_s1_agent:rp_endofpacket -> router_002:sink_endofpacket
-	wire          onchip_memory2_0_s1_burst_adapter_source0_valid;         // onchip_memory2_0_s1_burst_adapter:source0_valid -> onchip_memory2_0_s1_agent:cp_valid
-	wire  [122:0] onchip_memory2_0_s1_burst_adapter_source0_data;          // onchip_memory2_0_s1_burst_adapter:source0_data -> onchip_memory2_0_s1_agent:cp_data
-	wire          onchip_memory2_0_s1_burst_adapter_source0_ready;         // onchip_memory2_0_s1_agent:cp_ready -> onchip_memory2_0_s1_burst_adapter:source0_ready
-	wire    [1:0] onchip_memory2_0_s1_burst_adapter_source0_channel;       // onchip_memory2_0_s1_burst_adapter:source0_channel -> onchip_memory2_0_s1_agent:cp_channel
-	wire          onchip_memory2_0_s1_burst_adapter_source0_startofpacket; // onchip_memory2_0_s1_burst_adapter:source0_startofpacket -> onchip_memory2_0_s1_agent:cp_startofpacket
-	wire          onchip_memory2_0_s1_burst_adapter_source0_endofpacket;   // onchip_memory2_0_s1_burst_adapter:source0_endofpacket -> onchip_memory2_0_s1_agent:cp_endofpacket
-	wire          cmd_demux_src0_valid;                                    // cmd_demux:src0_valid -> cmd_mux:sink0_valid
-	wire  [158:0] cmd_demux_src0_data;                                     // cmd_demux:src0_data -> cmd_mux:sink0_data
-	wire          cmd_demux_src0_ready;                                    // cmd_mux:sink0_ready -> cmd_demux:src0_ready
-	wire    [1:0] cmd_demux_src0_channel;                                  // cmd_demux:src0_channel -> cmd_mux:sink0_channel
-	wire          cmd_demux_src0_startofpacket;                            // cmd_demux:src0_startofpacket -> cmd_mux:sink0_startofpacket
-	wire          cmd_demux_src0_endofpacket;                              // cmd_demux:src0_endofpacket -> cmd_mux:sink0_endofpacket
-	wire          cmd_demux_001_src0_valid;                                // cmd_demux_001:src0_valid -> cmd_mux:sink1_valid
-	wire  [158:0] cmd_demux_001_src0_data;                                 // cmd_demux_001:src0_data -> cmd_mux:sink1_data
-	wire          cmd_demux_001_src0_ready;                                // cmd_mux:sink1_ready -> cmd_demux_001:src0_ready
-	wire    [1:0] cmd_demux_001_src0_channel;                              // cmd_demux_001:src0_channel -> cmd_mux:sink1_channel
-	wire          cmd_demux_001_src0_startofpacket;                        // cmd_demux_001:src0_startofpacket -> cmd_mux:sink1_startofpacket
-	wire          cmd_demux_001_src0_endofpacket;                          // cmd_demux_001:src0_endofpacket -> cmd_mux:sink1_endofpacket
-	wire          rsp_demux_src0_valid;                                    // rsp_demux:src0_valid -> rsp_mux:sink0_valid
-	wire  [158:0] rsp_demux_src0_data;                                     // rsp_demux:src0_data -> rsp_mux:sink0_data
-	wire          rsp_demux_src0_ready;                                    // rsp_mux:sink0_ready -> rsp_demux:src0_ready
-	wire    [1:0] rsp_demux_src0_channel;                                  // rsp_demux:src0_channel -> rsp_mux:sink0_channel
-	wire          rsp_demux_src0_startofpacket;                            // rsp_demux:src0_startofpacket -> rsp_mux:sink0_startofpacket
-	wire          rsp_demux_src0_endofpacket;                              // rsp_demux:src0_endofpacket -> rsp_mux:sink0_endofpacket
-	wire          rsp_demux_src1_valid;                                    // rsp_demux:src1_valid -> rsp_mux_001:sink0_valid
-	wire  [158:0] rsp_demux_src1_data;                                     // rsp_demux:src1_data -> rsp_mux_001:sink0_data
-	wire          rsp_demux_src1_ready;                                    // rsp_mux_001:sink0_ready -> rsp_demux:src1_ready
-	wire    [1:0] rsp_demux_src1_channel;                                  // rsp_demux:src1_channel -> rsp_mux_001:sink0_channel
-	wire          rsp_demux_src1_startofpacket;                            // rsp_demux:src1_startofpacket -> rsp_mux_001:sink0_startofpacket
-	wire          rsp_demux_src1_endofpacket;                              // rsp_demux:src1_endofpacket -> rsp_mux_001:sink0_endofpacket
-	wire          router_002_src_valid;                                    // router_002:src_valid -> onchip_memory2_0_s1_rsp_width_adapter:in_valid
-	wire  [122:0] router_002_src_data;                                     // router_002:src_data -> onchip_memory2_0_s1_rsp_width_adapter:in_data
-	wire          router_002_src_ready;                                    // onchip_memory2_0_s1_rsp_width_adapter:in_ready -> router_002:src_ready
-	wire    [1:0] router_002_src_channel;                                  // router_002:src_channel -> onchip_memory2_0_s1_rsp_width_adapter:in_channel
-	wire          router_002_src_startofpacket;                            // router_002:src_startofpacket -> onchip_memory2_0_s1_rsp_width_adapter:in_startofpacket
-	wire          router_002_src_endofpacket;                              // router_002:src_endofpacket -> onchip_memory2_0_s1_rsp_width_adapter:in_endofpacket
-	wire          onchip_memory2_0_s1_rsp_width_adapter_src_valid;         // onchip_memory2_0_s1_rsp_width_adapter:out_valid -> rsp_demux:sink_valid
-	wire  [158:0] onchip_memory2_0_s1_rsp_width_adapter_src_data;          // onchip_memory2_0_s1_rsp_width_adapter:out_data -> rsp_demux:sink_data
-	wire          onchip_memory2_0_s1_rsp_width_adapter_src_ready;         // rsp_demux:sink_ready -> onchip_memory2_0_s1_rsp_width_adapter:out_ready
-	wire    [1:0] onchip_memory2_0_s1_rsp_width_adapter_src_channel;       // onchip_memory2_0_s1_rsp_width_adapter:out_channel -> rsp_demux:sink_channel
-	wire          onchip_memory2_0_s1_rsp_width_adapter_src_startofpacket; // onchip_memory2_0_s1_rsp_width_adapter:out_startofpacket -> rsp_demux:sink_startofpacket
-	wire          onchip_memory2_0_s1_rsp_width_adapter_src_endofpacket;   // onchip_memory2_0_s1_rsp_width_adapter:out_endofpacket -> rsp_demux:sink_endofpacket
-	wire          cmd_mux_src_valid;                                       // cmd_mux:src_valid -> onchip_memory2_0_s1_cmd_width_adapter:in_valid
-	wire  [158:0] cmd_mux_src_data;                                        // cmd_mux:src_data -> onchip_memory2_0_s1_cmd_width_adapter:in_data
-	wire          cmd_mux_src_ready;                                       // onchip_memory2_0_s1_cmd_width_adapter:in_ready -> cmd_mux:src_ready
-	wire    [1:0] cmd_mux_src_channel;                                     // cmd_mux:src_channel -> onchip_memory2_0_s1_cmd_width_adapter:in_channel
-	wire          cmd_mux_src_startofpacket;                               // cmd_mux:src_startofpacket -> onchip_memory2_0_s1_cmd_width_adapter:in_startofpacket
-	wire          cmd_mux_src_endofpacket;                                 // cmd_mux:src_endofpacket -> onchip_memory2_0_s1_cmd_width_adapter:in_endofpacket
-	wire          onchip_memory2_0_s1_cmd_width_adapter_src_valid;         // onchip_memory2_0_s1_cmd_width_adapter:out_valid -> onchip_memory2_0_s1_burst_adapter:sink0_valid
-	wire  [122:0] onchip_memory2_0_s1_cmd_width_adapter_src_data;          // onchip_memory2_0_s1_cmd_width_adapter:out_data -> onchip_memory2_0_s1_burst_adapter:sink0_data
-	wire          onchip_memory2_0_s1_cmd_width_adapter_src_ready;         // onchip_memory2_0_s1_burst_adapter:sink0_ready -> onchip_memory2_0_s1_cmd_width_adapter:out_ready
-	wire    [1:0] onchip_memory2_0_s1_cmd_width_adapter_src_channel;       // onchip_memory2_0_s1_cmd_width_adapter:out_channel -> onchip_memory2_0_s1_burst_adapter:sink0_channel
-	wire          onchip_memory2_0_s1_cmd_width_adapter_src_startofpacket; // onchip_memory2_0_s1_cmd_width_adapter:out_startofpacket -> onchip_memory2_0_s1_burst_adapter:sink0_startofpacket
-	wire          onchip_memory2_0_s1_cmd_width_adapter_src_endofpacket;   // onchip_memory2_0_s1_cmd_width_adapter:out_endofpacket -> onchip_memory2_0_s1_burst_adapter:sink0_endofpacket
-	wire          onchip_memory2_0_s1_agent_rdata_fifo_out_valid;          // onchip_memory2_0_s1_agent_rdata_fifo:out_valid -> avalon_st_adapter:in_0_valid
-	wire   [33:0] onchip_memory2_0_s1_agent_rdata_fifo_out_data;           // onchip_memory2_0_s1_agent_rdata_fifo:out_data -> avalon_st_adapter:in_0_data
-	wire          onchip_memory2_0_s1_agent_rdata_fifo_out_ready;          // avalon_st_adapter:in_0_ready -> onchip_memory2_0_s1_agent_rdata_fifo:out_ready
-	wire          avalon_st_adapter_out_0_valid;                           // avalon_st_adapter:out_0_valid -> onchip_memory2_0_s1_agent:rdata_fifo_sink_valid
-	wire   [33:0] avalon_st_adapter_out_0_data;                            // avalon_st_adapter:out_0_data -> onchip_memory2_0_s1_agent:rdata_fifo_sink_data
-	wire          avalon_st_adapter_out_0_ready;                           // onchip_memory2_0_s1_agent:rdata_fifo_sink_ready -> avalon_st_adapter:out_0_ready
-	wire    [0:0] avalon_st_adapter_out_0_error;                           // avalon_st_adapter:out_0_error -> onchip_memory2_0_s1_agent:rdata_fifo_sink_error
+	wire          rsp_mux_src_valid;                                  // rsp_mux:src_valid -> hps_0_h2f_axi_master_agent:write_rp_valid
+	wire  [158:0] rsp_mux_src_data;                                   // rsp_mux:src_data -> hps_0_h2f_axi_master_agent:write_rp_data
+	wire          rsp_mux_src_ready;                                  // hps_0_h2f_axi_master_agent:write_rp_ready -> rsp_mux:src_ready
+	wire    [1:0] rsp_mux_src_channel;                                // rsp_mux:src_channel -> hps_0_h2f_axi_master_agent:write_rp_channel
+	wire          rsp_mux_src_startofpacket;                          // rsp_mux:src_startofpacket -> hps_0_h2f_axi_master_agent:write_rp_startofpacket
+	wire          rsp_mux_src_endofpacket;                            // rsp_mux:src_endofpacket -> hps_0_h2f_axi_master_agent:write_rp_endofpacket
+	wire          rsp_mux_001_src_valid;                              // rsp_mux_001:src_valid -> hps_0_h2f_axi_master_agent:read_rp_valid
+	wire  [158:0] rsp_mux_001_src_data;                               // rsp_mux_001:src_data -> hps_0_h2f_axi_master_agent:read_rp_data
+	wire          rsp_mux_001_src_ready;                              // hps_0_h2f_axi_master_agent:read_rp_ready -> rsp_mux_001:src_ready
+	wire    [1:0] rsp_mux_001_src_channel;                            // rsp_mux_001:src_channel -> hps_0_h2f_axi_master_agent:read_rp_channel
+	wire          rsp_mux_001_src_startofpacket;                      // rsp_mux_001:src_startofpacket -> hps_0_h2f_axi_master_agent:read_rp_startofpacket
+	wire          rsp_mux_001_src_endofpacket;                        // rsp_mux_001:src_endofpacket -> hps_0_h2f_axi_master_agent:read_rp_endofpacket
+	wire   [31:0] gaussian_0_mem_agent_m0_readdata;                   // gaussian_0_mem_translator:uav_readdata -> gaussian_0_mem_agent:m0_readdata
+	wire          gaussian_0_mem_agent_m0_waitrequest;                // gaussian_0_mem_translator:uav_waitrequest -> gaussian_0_mem_agent:m0_waitrequest
+	wire          gaussian_0_mem_agent_m0_debugaccess;                // gaussian_0_mem_agent:m0_debugaccess -> gaussian_0_mem_translator:uav_debugaccess
+	wire   [29:0] gaussian_0_mem_agent_m0_address;                    // gaussian_0_mem_agent:m0_address -> gaussian_0_mem_translator:uav_address
+	wire    [3:0] gaussian_0_mem_agent_m0_byteenable;                 // gaussian_0_mem_agent:m0_byteenable -> gaussian_0_mem_translator:uav_byteenable
+	wire          gaussian_0_mem_agent_m0_read;                       // gaussian_0_mem_agent:m0_read -> gaussian_0_mem_translator:uav_read
+	wire          gaussian_0_mem_agent_m0_readdatavalid;              // gaussian_0_mem_translator:uav_readdatavalid -> gaussian_0_mem_agent:m0_readdatavalid
+	wire          gaussian_0_mem_agent_m0_lock;                       // gaussian_0_mem_agent:m0_lock -> gaussian_0_mem_translator:uav_lock
+	wire   [31:0] gaussian_0_mem_agent_m0_writedata;                  // gaussian_0_mem_agent:m0_writedata -> gaussian_0_mem_translator:uav_writedata
+	wire          gaussian_0_mem_agent_m0_write;                      // gaussian_0_mem_agent:m0_write -> gaussian_0_mem_translator:uav_write
+	wire    [2:0] gaussian_0_mem_agent_m0_burstcount;                 // gaussian_0_mem_agent:m0_burstcount -> gaussian_0_mem_translator:uav_burstcount
+	wire          gaussian_0_mem_agent_rf_source_valid;               // gaussian_0_mem_agent:rf_source_valid -> gaussian_0_mem_agent_rsp_fifo:in_valid
+	wire  [123:0] gaussian_0_mem_agent_rf_source_data;                // gaussian_0_mem_agent:rf_source_data -> gaussian_0_mem_agent_rsp_fifo:in_data
+	wire          gaussian_0_mem_agent_rf_source_ready;               // gaussian_0_mem_agent_rsp_fifo:in_ready -> gaussian_0_mem_agent:rf_source_ready
+	wire          gaussian_0_mem_agent_rf_source_startofpacket;       // gaussian_0_mem_agent:rf_source_startofpacket -> gaussian_0_mem_agent_rsp_fifo:in_startofpacket
+	wire          gaussian_0_mem_agent_rf_source_endofpacket;         // gaussian_0_mem_agent:rf_source_endofpacket -> gaussian_0_mem_agent_rsp_fifo:in_endofpacket
+	wire          gaussian_0_mem_agent_rsp_fifo_out_valid;            // gaussian_0_mem_agent_rsp_fifo:out_valid -> gaussian_0_mem_agent:rf_sink_valid
+	wire  [123:0] gaussian_0_mem_agent_rsp_fifo_out_data;             // gaussian_0_mem_agent_rsp_fifo:out_data -> gaussian_0_mem_agent:rf_sink_data
+	wire          gaussian_0_mem_agent_rsp_fifo_out_ready;            // gaussian_0_mem_agent:rf_sink_ready -> gaussian_0_mem_agent_rsp_fifo:out_ready
+	wire          gaussian_0_mem_agent_rsp_fifo_out_startofpacket;    // gaussian_0_mem_agent_rsp_fifo:out_startofpacket -> gaussian_0_mem_agent:rf_sink_startofpacket
+	wire          gaussian_0_mem_agent_rsp_fifo_out_endofpacket;      // gaussian_0_mem_agent_rsp_fifo:out_endofpacket -> gaussian_0_mem_agent:rf_sink_endofpacket
+	wire          gaussian_0_mem_agent_rdata_fifo_src_valid;          // gaussian_0_mem_agent:rdata_fifo_src_valid -> gaussian_0_mem_agent_rdata_fifo:in_valid
+	wire   [33:0] gaussian_0_mem_agent_rdata_fifo_src_data;           // gaussian_0_mem_agent:rdata_fifo_src_data -> gaussian_0_mem_agent_rdata_fifo:in_data
+	wire          gaussian_0_mem_agent_rdata_fifo_src_ready;          // gaussian_0_mem_agent_rdata_fifo:in_ready -> gaussian_0_mem_agent:rdata_fifo_src_ready
+	wire          hps_0_h2f_axi_master_agent_write_cp_valid;          // hps_0_h2f_axi_master_agent:write_cp_valid -> router:sink_valid
+	wire  [158:0] hps_0_h2f_axi_master_agent_write_cp_data;           // hps_0_h2f_axi_master_agent:write_cp_data -> router:sink_data
+	wire          hps_0_h2f_axi_master_agent_write_cp_ready;          // router:sink_ready -> hps_0_h2f_axi_master_agent:write_cp_ready
+	wire          hps_0_h2f_axi_master_agent_write_cp_startofpacket;  // hps_0_h2f_axi_master_agent:write_cp_startofpacket -> router:sink_startofpacket
+	wire          hps_0_h2f_axi_master_agent_write_cp_endofpacket;    // hps_0_h2f_axi_master_agent:write_cp_endofpacket -> router:sink_endofpacket
+	wire          router_src_valid;                                   // router:src_valid -> cmd_demux:sink_valid
+	wire  [158:0] router_src_data;                                    // router:src_data -> cmd_demux:sink_data
+	wire          router_src_ready;                                   // cmd_demux:sink_ready -> router:src_ready
+	wire    [1:0] router_src_channel;                                 // router:src_channel -> cmd_demux:sink_channel
+	wire          router_src_startofpacket;                           // router:src_startofpacket -> cmd_demux:sink_startofpacket
+	wire          router_src_endofpacket;                             // router:src_endofpacket -> cmd_demux:sink_endofpacket
+	wire          hps_0_h2f_axi_master_agent_read_cp_valid;           // hps_0_h2f_axi_master_agent:read_cp_valid -> router_001:sink_valid
+	wire  [158:0] hps_0_h2f_axi_master_agent_read_cp_data;            // hps_0_h2f_axi_master_agent:read_cp_data -> router_001:sink_data
+	wire          hps_0_h2f_axi_master_agent_read_cp_ready;           // router_001:sink_ready -> hps_0_h2f_axi_master_agent:read_cp_ready
+	wire          hps_0_h2f_axi_master_agent_read_cp_startofpacket;   // hps_0_h2f_axi_master_agent:read_cp_startofpacket -> router_001:sink_startofpacket
+	wire          hps_0_h2f_axi_master_agent_read_cp_endofpacket;     // hps_0_h2f_axi_master_agent:read_cp_endofpacket -> router_001:sink_endofpacket
+	wire          router_001_src_valid;                               // router_001:src_valid -> cmd_demux_001:sink_valid
+	wire  [158:0] router_001_src_data;                                // router_001:src_data -> cmd_demux_001:sink_data
+	wire          router_001_src_ready;                               // cmd_demux_001:sink_ready -> router_001:src_ready
+	wire    [1:0] router_001_src_channel;                             // router_001:src_channel -> cmd_demux_001:sink_channel
+	wire          router_001_src_startofpacket;                       // router_001:src_startofpacket -> cmd_demux_001:sink_startofpacket
+	wire          router_001_src_endofpacket;                         // router_001:src_endofpacket -> cmd_demux_001:sink_endofpacket
+	wire          gaussian_0_mem_agent_rp_valid;                      // gaussian_0_mem_agent:rp_valid -> router_002:sink_valid
+	wire  [122:0] gaussian_0_mem_agent_rp_data;                       // gaussian_0_mem_agent:rp_data -> router_002:sink_data
+	wire          gaussian_0_mem_agent_rp_ready;                      // router_002:sink_ready -> gaussian_0_mem_agent:rp_ready
+	wire          gaussian_0_mem_agent_rp_startofpacket;              // gaussian_0_mem_agent:rp_startofpacket -> router_002:sink_startofpacket
+	wire          gaussian_0_mem_agent_rp_endofpacket;                // gaussian_0_mem_agent:rp_endofpacket -> router_002:sink_endofpacket
+	wire          gaussian_0_mem_burst_adapter_source0_valid;         // gaussian_0_mem_burst_adapter:source0_valid -> gaussian_0_mem_agent:cp_valid
+	wire  [122:0] gaussian_0_mem_burst_adapter_source0_data;          // gaussian_0_mem_burst_adapter:source0_data -> gaussian_0_mem_agent:cp_data
+	wire          gaussian_0_mem_burst_adapter_source0_ready;         // gaussian_0_mem_agent:cp_ready -> gaussian_0_mem_burst_adapter:source0_ready
+	wire    [1:0] gaussian_0_mem_burst_adapter_source0_channel;       // gaussian_0_mem_burst_adapter:source0_channel -> gaussian_0_mem_agent:cp_channel
+	wire          gaussian_0_mem_burst_adapter_source0_startofpacket; // gaussian_0_mem_burst_adapter:source0_startofpacket -> gaussian_0_mem_agent:cp_startofpacket
+	wire          gaussian_0_mem_burst_adapter_source0_endofpacket;   // gaussian_0_mem_burst_adapter:source0_endofpacket -> gaussian_0_mem_agent:cp_endofpacket
+	wire          cmd_demux_src0_valid;                               // cmd_demux:src0_valid -> cmd_mux:sink0_valid
+	wire  [158:0] cmd_demux_src0_data;                                // cmd_demux:src0_data -> cmd_mux:sink0_data
+	wire          cmd_demux_src0_ready;                               // cmd_mux:sink0_ready -> cmd_demux:src0_ready
+	wire    [1:0] cmd_demux_src0_channel;                             // cmd_demux:src0_channel -> cmd_mux:sink0_channel
+	wire          cmd_demux_src0_startofpacket;                       // cmd_demux:src0_startofpacket -> cmd_mux:sink0_startofpacket
+	wire          cmd_demux_src0_endofpacket;                         // cmd_demux:src0_endofpacket -> cmd_mux:sink0_endofpacket
+	wire          cmd_demux_001_src0_valid;                           // cmd_demux_001:src0_valid -> cmd_mux:sink1_valid
+	wire  [158:0] cmd_demux_001_src0_data;                            // cmd_demux_001:src0_data -> cmd_mux:sink1_data
+	wire          cmd_demux_001_src0_ready;                           // cmd_mux:sink1_ready -> cmd_demux_001:src0_ready
+	wire    [1:0] cmd_demux_001_src0_channel;                         // cmd_demux_001:src0_channel -> cmd_mux:sink1_channel
+	wire          cmd_demux_001_src0_startofpacket;                   // cmd_demux_001:src0_startofpacket -> cmd_mux:sink1_startofpacket
+	wire          cmd_demux_001_src0_endofpacket;                     // cmd_demux_001:src0_endofpacket -> cmd_mux:sink1_endofpacket
+	wire          rsp_demux_src0_valid;                               // rsp_demux:src0_valid -> rsp_mux:sink0_valid
+	wire  [158:0] rsp_demux_src0_data;                                // rsp_demux:src0_data -> rsp_mux:sink0_data
+	wire          rsp_demux_src0_ready;                               // rsp_mux:sink0_ready -> rsp_demux:src0_ready
+	wire    [1:0] rsp_demux_src0_channel;                             // rsp_demux:src0_channel -> rsp_mux:sink0_channel
+	wire          rsp_demux_src0_startofpacket;                       // rsp_demux:src0_startofpacket -> rsp_mux:sink0_startofpacket
+	wire          rsp_demux_src0_endofpacket;                         // rsp_demux:src0_endofpacket -> rsp_mux:sink0_endofpacket
+	wire          rsp_demux_src1_valid;                               // rsp_demux:src1_valid -> rsp_mux_001:sink0_valid
+	wire  [158:0] rsp_demux_src1_data;                                // rsp_demux:src1_data -> rsp_mux_001:sink0_data
+	wire          rsp_demux_src1_ready;                               // rsp_mux_001:sink0_ready -> rsp_demux:src1_ready
+	wire    [1:0] rsp_demux_src1_channel;                             // rsp_demux:src1_channel -> rsp_mux_001:sink0_channel
+	wire          rsp_demux_src1_startofpacket;                       // rsp_demux:src1_startofpacket -> rsp_mux_001:sink0_startofpacket
+	wire          rsp_demux_src1_endofpacket;                         // rsp_demux:src1_endofpacket -> rsp_mux_001:sink0_endofpacket
+	wire          router_002_src_valid;                               // router_002:src_valid -> gaussian_0_mem_rsp_width_adapter:in_valid
+	wire  [122:0] router_002_src_data;                                // router_002:src_data -> gaussian_0_mem_rsp_width_adapter:in_data
+	wire          router_002_src_ready;                               // gaussian_0_mem_rsp_width_adapter:in_ready -> router_002:src_ready
+	wire    [1:0] router_002_src_channel;                             // router_002:src_channel -> gaussian_0_mem_rsp_width_adapter:in_channel
+	wire          router_002_src_startofpacket;                       // router_002:src_startofpacket -> gaussian_0_mem_rsp_width_adapter:in_startofpacket
+	wire          router_002_src_endofpacket;                         // router_002:src_endofpacket -> gaussian_0_mem_rsp_width_adapter:in_endofpacket
+	wire          gaussian_0_mem_rsp_width_adapter_src_valid;         // gaussian_0_mem_rsp_width_adapter:out_valid -> rsp_demux:sink_valid
+	wire  [158:0] gaussian_0_mem_rsp_width_adapter_src_data;          // gaussian_0_mem_rsp_width_adapter:out_data -> rsp_demux:sink_data
+	wire          gaussian_0_mem_rsp_width_adapter_src_ready;         // rsp_demux:sink_ready -> gaussian_0_mem_rsp_width_adapter:out_ready
+	wire    [1:0] gaussian_0_mem_rsp_width_adapter_src_channel;       // gaussian_0_mem_rsp_width_adapter:out_channel -> rsp_demux:sink_channel
+	wire          gaussian_0_mem_rsp_width_adapter_src_startofpacket; // gaussian_0_mem_rsp_width_adapter:out_startofpacket -> rsp_demux:sink_startofpacket
+	wire          gaussian_0_mem_rsp_width_adapter_src_endofpacket;   // gaussian_0_mem_rsp_width_adapter:out_endofpacket -> rsp_demux:sink_endofpacket
+	wire          cmd_mux_src_valid;                                  // cmd_mux:src_valid -> gaussian_0_mem_cmd_width_adapter:in_valid
+	wire  [158:0] cmd_mux_src_data;                                   // cmd_mux:src_data -> gaussian_0_mem_cmd_width_adapter:in_data
+	wire          cmd_mux_src_ready;                                  // gaussian_0_mem_cmd_width_adapter:in_ready -> cmd_mux:src_ready
+	wire    [1:0] cmd_mux_src_channel;                                // cmd_mux:src_channel -> gaussian_0_mem_cmd_width_adapter:in_channel
+	wire          cmd_mux_src_startofpacket;                          // cmd_mux:src_startofpacket -> gaussian_0_mem_cmd_width_adapter:in_startofpacket
+	wire          cmd_mux_src_endofpacket;                            // cmd_mux:src_endofpacket -> gaussian_0_mem_cmd_width_adapter:in_endofpacket
+	wire          gaussian_0_mem_cmd_width_adapter_src_valid;         // gaussian_0_mem_cmd_width_adapter:out_valid -> gaussian_0_mem_burst_adapter:sink0_valid
+	wire  [122:0] gaussian_0_mem_cmd_width_adapter_src_data;          // gaussian_0_mem_cmd_width_adapter:out_data -> gaussian_0_mem_burst_adapter:sink0_data
+	wire          gaussian_0_mem_cmd_width_adapter_src_ready;         // gaussian_0_mem_burst_adapter:sink0_ready -> gaussian_0_mem_cmd_width_adapter:out_ready
+	wire    [1:0] gaussian_0_mem_cmd_width_adapter_src_channel;       // gaussian_0_mem_cmd_width_adapter:out_channel -> gaussian_0_mem_burst_adapter:sink0_channel
+	wire          gaussian_0_mem_cmd_width_adapter_src_startofpacket; // gaussian_0_mem_cmd_width_adapter:out_startofpacket -> gaussian_0_mem_burst_adapter:sink0_startofpacket
+	wire          gaussian_0_mem_cmd_width_adapter_src_endofpacket;   // gaussian_0_mem_cmd_width_adapter:out_endofpacket -> gaussian_0_mem_burst_adapter:sink0_endofpacket
+	wire          gaussian_0_mem_agent_rdata_fifo_out_valid;          // gaussian_0_mem_agent_rdata_fifo:out_valid -> avalon_st_adapter:in_0_valid
+	wire   [33:0] gaussian_0_mem_agent_rdata_fifo_out_data;           // gaussian_0_mem_agent_rdata_fifo:out_data -> avalon_st_adapter:in_0_data
+	wire          gaussian_0_mem_agent_rdata_fifo_out_ready;          // avalon_st_adapter:in_0_ready -> gaussian_0_mem_agent_rdata_fifo:out_ready
+	wire          avalon_st_adapter_out_0_valid;                      // avalon_st_adapter:out_0_valid -> gaussian_0_mem_agent:rdata_fifo_sink_valid
+	wire   [33:0] avalon_st_adapter_out_0_data;                       // avalon_st_adapter:out_0_data -> gaussian_0_mem_agent:rdata_fifo_sink_data
+	wire          avalon_st_adapter_out_0_ready;                      // gaussian_0_mem_agent:rdata_fifo_sink_ready -> avalon_st_adapter:out_0_ready
+	wire    [0:0] avalon_st_adapter_out_0_error;                      // avalon_st_adapter:out_0_error -> gaussian_0_mem_agent:rdata_fifo_sink_error
 
 	altera_merlin_slave_translator #(
 		.AV_ADDRESS_W                   (15),
@@ -189,7 +187,7 @@ module soc_system_mm_interconnect_0 (
 		.UAV_BYTEENABLE_W               (4),
 		.UAV_ADDRESS_W                  (30),
 		.UAV_BURSTCOUNT_W               (3),
-		.AV_READLATENCY                 (1),
+		.AV_READLATENCY                 (0),
 		.USE_READDATAVALID              (0),
 		.USE_WAITREQUEST                (0),
 		.USE_UAV_CLKEN                  (0),
@@ -202,46 +200,46 @@ module soc_system_mm_interconnect_0 (
 		.UAV_CONSTANT_BURST_BEHAVIOR    (0),
 		.AV_REQUIRE_UNALIGNED_ADDRESSES (0),
 		.CHIPSELECT_THROUGH_READLATENCY (0),
-		.AV_READ_WAIT_CYCLES            (0),
+		.AV_READ_WAIT_CYCLES            (1),
 		.AV_WRITE_WAIT_CYCLES           (0),
 		.AV_SETUP_WAIT_CYCLES           (0),
 		.AV_DATA_HOLD_CYCLES            (0)
-	) onchip_memory2_0_s1_translator (
-		.clk                    (clk_0_clk_clk),                                       //                      clk.clk
-		.reset                  (onchip_memory2_0_reset1_reset_bridge_in_reset_reset), //                    reset.reset
-		.uav_address            (onchip_memory2_0_s1_agent_m0_address),                // avalon_universal_slave_0.address
-		.uav_burstcount         (onchip_memory2_0_s1_agent_m0_burstcount),             //                         .burstcount
-		.uav_read               (onchip_memory2_0_s1_agent_m0_read),                   //                         .read
-		.uav_write              (onchip_memory2_0_s1_agent_m0_write),                  //                         .write
-		.uav_waitrequest        (onchip_memory2_0_s1_agent_m0_waitrequest),            //                         .waitrequest
-		.uav_readdatavalid      (onchip_memory2_0_s1_agent_m0_readdatavalid),          //                         .readdatavalid
-		.uav_byteenable         (onchip_memory2_0_s1_agent_m0_byteenable),             //                         .byteenable
-		.uav_readdata           (onchip_memory2_0_s1_agent_m0_readdata),               //                         .readdata
-		.uav_writedata          (onchip_memory2_0_s1_agent_m0_writedata),              //                         .writedata
-		.uav_lock               (onchip_memory2_0_s1_agent_m0_lock),                   //                         .lock
-		.uav_debugaccess        (onchip_memory2_0_s1_agent_m0_debugaccess),            //                         .debugaccess
-		.av_address             (onchip_memory2_0_s1_address),                         //      avalon_anti_slave_0.address
-		.av_write               (onchip_memory2_0_s1_write),                           //                         .write
-		.av_readdata            (onchip_memory2_0_s1_readdata),                        //                         .readdata
-		.av_writedata           (onchip_memory2_0_s1_writedata),                       //                         .writedata
-		.av_byteenable          (onchip_memory2_0_s1_byteenable),                      //                         .byteenable
-		.av_chipselect          (onchip_memory2_0_s1_chipselect),                      //                         .chipselect
-		.av_clken               (onchip_memory2_0_s1_clken),                           //                         .clken
-		.av_read                (),                                                    //              (terminated)
-		.av_begintransfer       (),                                                    //              (terminated)
-		.av_beginbursttransfer  (),                                                    //              (terminated)
-		.av_burstcount          (),                                                    //              (terminated)
-		.av_readdatavalid       (1'b0),                                                //              (terminated)
-		.av_waitrequest         (1'b0),                                                //              (terminated)
-		.av_writebyteenable     (),                                                    //              (terminated)
-		.av_lock                (),                                                    //              (terminated)
-		.uav_clken              (1'b0),                                                //              (terminated)
-		.av_debugaccess         (),                                                    //              (terminated)
-		.av_outputenable        (),                                                    //              (terminated)
-		.uav_response           (),                                                    //              (terminated)
-		.av_response            (2'b00),                                               //              (terminated)
-		.uav_writeresponsevalid (),                                                    //              (terminated)
-		.av_writeresponsevalid  (1'b0)                                                 //              (terminated)
+	) gaussian_0_mem_translator (
+		.clk                    (clk_0_clk_clk),                                //                      clk.clk
+		.reset                  (gaussian_0_reset_reset_bridge_in_reset_reset), //                    reset.reset
+		.uav_address            (gaussian_0_mem_agent_m0_address),              // avalon_universal_slave_0.address
+		.uav_burstcount         (gaussian_0_mem_agent_m0_burstcount),           //                         .burstcount
+		.uav_read               (gaussian_0_mem_agent_m0_read),                 //                         .read
+		.uav_write              (gaussian_0_mem_agent_m0_write),                //                         .write
+		.uav_waitrequest        (gaussian_0_mem_agent_m0_waitrequest),          //                         .waitrequest
+		.uav_readdatavalid      (gaussian_0_mem_agent_m0_readdatavalid),        //                         .readdatavalid
+		.uav_byteenable         (gaussian_0_mem_agent_m0_byteenable),           //                         .byteenable
+		.uav_readdata           (gaussian_0_mem_agent_m0_readdata),             //                         .readdata
+		.uav_writedata          (gaussian_0_mem_agent_m0_writedata),            //                         .writedata
+		.uav_lock               (gaussian_0_mem_agent_m0_lock),                 //                         .lock
+		.uav_debugaccess        (gaussian_0_mem_agent_m0_debugaccess),          //                         .debugaccess
+		.av_address             (gaussian_0_mem_address),                       //      avalon_anti_slave_0.address
+		.av_write               (gaussian_0_mem_write),                         //                         .write
+		.av_readdata            (gaussian_0_mem_readdata),                      //                         .readdata
+		.av_writedata           (gaussian_0_mem_writedata),                     //                         .writedata
+		.av_chipselect          (gaussian_0_mem_chipselect),                    //                         .chipselect
+		.av_read                (),                                             //              (terminated)
+		.av_begintransfer       (),                                             //              (terminated)
+		.av_beginbursttransfer  (),                                             //              (terminated)
+		.av_burstcount          (),                                             //              (terminated)
+		.av_byteenable          (),                                             //              (terminated)
+		.av_readdatavalid       (1'b0),                                         //              (terminated)
+		.av_waitrequest         (1'b0),                                         //              (terminated)
+		.av_writebyteenable     (),                                             //              (terminated)
+		.av_lock                (),                                             //              (terminated)
+		.av_clken               (),                                             //              (terminated)
+		.uav_clken              (1'b0),                                         //              (terminated)
+		.av_debugaccess         (),                                             //              (terminated)
+		.av_outputenable        (),                                             //              (terminated)
+		.uav_response           (),                                             //              (terminated)
+		.av_response            (2'b00),                                        //              (terminated)
+		.uav_writeresponsevalid (),                                             //              (terminated)
+		.av_writeresponsevalid  (1'b0)                                          //              (terminated)
 	);
 
 	altera_merlin_axi_master_ni #(
@@ -410,50 +408,50 @@ module soc_system_mm_interconnect_0 (
 		.USE_READRESPONSE          (0),
 		.USE_WRITERESPONSE         (0),
 		.ECC_ENABLE                (0)
-	) onchip_memory2_0_s1_agent (
-		.clk                     (clk_0_clk_clk),                                           //             clk.clk
-		.reset                   (onchip_memory2_0_reset1_reset_bridge_in_reset_reset),     //       clk_reset.reset
-		.m0_address              (onchip_memory2_0_s1_agent_m0_address),                    //              m0.address
-		.m0_burstcount           (onchip_memory2_0_s1_agent_m0_burstcount),                 //                .burstcount
-		.m0_byteenable           (onchip_memory2_0_s1_agent_m0_byteenable),                 //                .byteenable
-		.m0_debugaccess          (onchip_memory2_0_s1_agent_m0_debugaccess),                //                .debugaccess
-		.m0_lock                 (onchip_memory2_0_s1_agent_m0_lock),                       //                .lock
-		.m0_readdata             (onchip_memory2_0_s1_agent_m0_readdata),                   //                .readdata
-		.m0_readdatavalid        (onchip_memory2_0_s1_agent_m0_readdatavalid),              //                .readdatavalid
-		.m0_read                 (onchip_memory2_0_s1_agent_m0_read),                       //                .read
-		.m0_waitrequest          (onchip_memory2_0_s1_agent_m0_waitrequest),                //                .waitrequest
-		.m0_writedata            (onchip_memory2_0_s1_agent_m0_writedata),                  //                .writedata
-		.m0_write                (onchip_memory2_0_s1_agent_m0_write),                      //                .write
-		.rp_endofpacket          (onchip_memory2_0_s1_agent_rp_endofpacket),                //              rp.endofpacket
-		.rp_ready                (onchip_memory2_0_s1_agent_rp_ready),                      //                .ready
-		.rp_valid                (onchip_memory2_0_s1_agent_rp_valid),                      //                .valid
-		.rp_data                 (onchip_memory2_0_s1_agent_rp_data),                       //                .data
-		.rp_startofpacket        (onchip_memory2_0_s1_agent_rp_startofpacket),              //                .startofpacket
-		.cp_ready                (onchip_memory2_0_s1_burst_adapter_source0_ready),         //              cp.ready
-		.cp_valid                (onchip_memory2_0_s1_burst_adapter_source0_valid),         //                .valid
-		.cp_data                 (onchip_memory2_0_s1_burst_adapter_source0_data),          //                .data
-		.cp_startofpacket        (onchip_memory2_0_s1_burst_adapter_source0_startofpacket), //                .startofpacket
-		.cp_endofpacket          (onchip_memory2_0_s1_burst_adapter_source0_endofpacket),   //                .endofpacket
-		.cp_channel              (onchip_memory2_0_s1_burst_adapter_source0_channel),       //                .channel
-		.rf_sink_ready           (onchip_memory2_0_s1_agent_rsp_fifo_out_ready),            //         rf_sink.ready
-		.rf_sink_valid           (onchip_memory2_0_s1_agent_rsp_fifo_out_valid),            //                .valid
-		.rf_sink_startofpacket   (onchip_memory2_0_s1_agent_rsp_fifo_out_startofpacket),    //                .startofpacket
-		.rf_sink_endofpacket     (onchip_memory2_0_s1_agent_rsp_fifo_out_endofpacket),      //                .endofpacket
-		.rf_sink_data            (onchip_memory2_0_s1_agent_rsp_fifo_out_data),             //                .data
-		.rf_source_ready         (onchip_memory2_0_s1_agent_rf_source_ready),               //       rf_source.ready
-		.rf_source_valid         (onchip_memory2_0_s1_agent_rf_source_valid),               //                .valid
-		.rf_source_startofpacket (onchip_memory2_0_s1_agent_rf_source_startofpacket),       //                .startofpacket
-		.rf_source_endofpacket   (onchip_memory2_0_s1_agent_rf_source_endofpacket),         //                .endofpacket
-		.rf_source_data          (onchip_memory2_0_s1_agent_rf_source_data),                //                .data
-		.rdata_fifo_sink_ready   (avalon_st_adapter_out_0_ready),                           // rdata_fifo_sink.ready
-		.rdata_fifo_sink_valid   (avalon_st_adapter_out_0_valid),                           //                .valid
-		.rdata_fifo_sink_data    (avalon_st_adapter_out_0_data),                            //                .data
-		.rdata_fifo_sink_error   (avalon_st_adapter_out_0_error),                           //                .error
-		.rdata_fifo_src_ready    (onchip_memory2_0_s1_agent_rdata_fifo_src_ready),          //  rdata_fifo_src.ready
-		.rdata_fifo_src_valid    (onchip_memory2_0_s1_agent_rdata_fifo_src_valid),          //                .valid
-		.rdata_fifo_src_data     (onchip_memory2_0_s1_agent_rdata_fifo_src_data),           //                .data
-		.m0_response             (2'b00),                                                   //     (terminated)
-		.m0_writeresponsevalid   (1'b0)                                                     //     (terminated)
+	) gaussian_0_mem_agent (
+		.clk                     (clk_0_clk_clk),                                      //             clk.clk
+		.reset                   (gaussian_0_reset_reset_bridge_in_reset_reset),       //       clk_reset.reset
+		.m0_address              (gaussian_0_mem_agent_m0_address),                    //              m0.address
+		.m0_burstcount           (gaussian_0_mem_agent_m0_burstcount),                 //                .burstcount
+		.m0_byteenable           (gaussian_0_mem_agent_m0_byteenable),                 //                .byteenable
+		.m0_debugaccess          (gaussian_0_mem_agent_m0_debugaccess),                //                .debugaccess
+		.m0_lock                 (gaussian_0_mem_agent_m0_lock),                       //                .lock
+		.m0_readdata             (gaussian_0_mem_agent_m0_readdata),                   //                .readdata
+		.m0_readdatavalid        (gaussian_0_mem_agent_m0_readdatavalid),              //                .readdatavalid
+		.m0_read                 (gaussian_0_mem_agent_m0_read),                       //                .read
+		.m0_waitrequest          (gaussian_0_mem_agent_m0_waitrequest),                //                .waitrequest
+		.m0_writedata            (gaussian_0_mem_agent_m0_writedata),                  //                .writedata
+		.m0_write                (gaussian_0_mem_agent_m0_write),                      //                .write
+		.rp_endofpacket          (gaussian_0_mem_agent_rp_endofpacket),                //              rp.endofpacket
+		.rp_ready                (gaussian_0_mem_agent_rp_ready),                      //                .ready
+		.rp_valid                (gaussian_0_mem_agent_rp_valid),                      //                .valid
+		.rp_data                 (gaussian_0_mem_agent_rp_data),                       //                .data
+		.rp_startofpacket        (gaussian_0_mem_agent_rp_startofpacket),              //                .startofpacket
+		.cp_ready                (gaussian_0_mem_burst_adapter_source0_ready),         //              cp.ready
+		.cp_valid                (gaussian_0_mem_burst_adapter_source0_valid),         //                .valid
+		.cp_data                 (gaussian_0_mem_burst_adapter_source0_data),          //                .data
+		.cp_startofpacket        (gaussian_0_mem_burst_adapter_source0_startofpacket), //                .startofpacket
+		.cp_endofpacket          (gaussian_0_mem_burst_adapter_source0_endofpacket),   //                .endofpacket
+		.cp_channel              (gaussian_0_mem_burst_adapter_source0_channel),       //                .channel
+		.rf_sink_ready           (gaussian_0_mem_agent_rsp_fifo_out_ready),            //         rf_sink.ready
+		.rf_sink_valid           (gaussian_0_mem_agent_rsp_fifo_out_valid),            //                .valid
+		.rf_sink_startofpacket   (gaussian_0_mem_agent_rsp_fifo_out_startofpacket),    //                .startofpacket
+		.rf_sink_endofpacket     (gaussian_0_mem_agent_rsp_fifo_out_endofpacket),      //                .endofpacket
+		.rf_sink_data            (gaussian_0_mem_agent_rsp_fifo_out_data),             //                .data
+		.rf_source_ready         (gaussian_0_mem_agent_rf_source_ready),               //       rf_source.ready
+		.rf_source_valid         (gaussian_0_mem_agent_rf_source_valid),               //                .valid
+		.rf_source_startofpacket (gaussian_0_mem_agent_rf_source_startofpacket),       //                .startofpacket
+		.rf_source_endofpacket   (gaussian_0_mem_agent_rf_source_endofpacket),         //                .endofpacket
+		.rf_source_data          (gaussian_0_mem_agent_rf_source_data),                //                .data
+		.rdata_fifo_sink_ready   (avalon_st_adapter_out_0_ready),                      // rdata_fifo_sink.ready
+		.rdata_fifo_sink_valid   (avalon_st_adapter_out_0_valid),                      //                .valid
+		.rdata_fifo_sink_data    (avalon_st_adapter_out_0_data),                       //                .data
+		.rdata_fifo_sink_error   (avalon_st_adapter_out_0_error),                      //                .error
+		.rdata_fifo_src_ready    (gaussian_0_mem_agent_rdata_fifo_src_ready),          //  rdata_fifo_src.ready
+		.rdata_fifo_src_valid    (gaussian_0_mem_agent_rdata_fifo_src_valid),          //                .valid
+		.rdata_fifo_src_data     (gaussian_0_mem_agent_rdata_fifo_src_data),           //                .data
+		.m0_response             (2'b00),                                              //     (terminated)
+		.m0_writeresponsevalid   (1'b0)                                                //     (terminated)
 	);
 
 	altera_avalon_sc_fifo #(
@@ -469,32 +467,32 @@ module soc_system_mm_interconnect_0 (
 		.USE_STORE_FORWARD   (0),
 		.USE_ALMOST_FULL_IF  (0),
 		.USE_ALMOST_EMPTY_IF (0)
-	) onchip_memory2_0_s1_agent_rsp_fifo (
-		.clk               (clk_0_clk_clk),                                        //       clk.clk
-		.reset             (onchip_memory2_0_reset1_reset_bridge_in_reset_reset),  // clk_reset.reset
-		.in_data           (onchip_memory2_0_s1_agent_rf_source_data),             //        in.data
-		.in_valid          (onchip_memory2_0_s1_agent_rf_source_valid),            //          .valid
-		.in_ready          (onchip_memory2_0_s1_agent_rf_source_ready),            //          .ready
-		.in_startofpacket  (onchip_memory2_0_s1_agent_rf_source_startofpacket),    //          .startofpacket
-		.in_endofpacket    (onchip_memory2_0_s1_agent_rf_source_endofpacket),      //          .endofpacket
-		.out_data          (onchip_memory2_0_s1_agent_rsp_fifo_out_data),          //       out.data
-		.out_valid         (onchip_memory2_0_s1_agent_rsp_fifo_out_valid),         //          .valid
-		.out_ready         (onchip_memory2_0_s1_agent_rsp_fifo_out_ready),         //          .ready
-		.out_startofpacket (onchip_memory2_0_s1_agent_rsp_fifo_out_startofpacket), //          .startofpacket
-		.out_endofpacket   (onchip_memory2_0_s1_agent_rsp_fifo_out_endofpacket),   //          .endofpacket
-		.csr_address       (2'b00),                                                // (terminated)
-		.csr_read          (1'b0),                                                 // (terminated)
-		.csr_write         (1'b0),                                                 // (terminated)
-		.csr_readdata      (),                                                     // (terminated)
-		.csr_writedata     (32'b00000000000000000000000000000000),                 // (terminated)
-		.almost_full_data  (),                                                     // (terminated)
-		.almost_empty_data (),                                                     // (terminated)
-		.in_empty          (1'b0),                                                 // (terminated)
-		.out_empty         (),                                                     // (terminated)
-		.in_error          (1'b0),                                                 // (terminated)
-		.out_error         (),                                                     // (terminated)
-		.in_channel        (1'b0),                                                 // (terminated)
-		.out_channel       ()                                                      // (terminated)
+	) gaussian_0_mem_agent_rsp_fifo (
+		.clk               (clk_0_clk_clk),                                   //       clk.clk
+		.reset             (gaussian_0_reset_reset_bridge_in_reset_reset),    // clk_reset.reset
+		.in_data           (gaussian_0_mem_agent_rf_source_data),             //        in.data
+		.in_valid          (gaussian_0_mem_agent_rf_source_valid),            //          .valid
+		.in_ready          (gaussian_0_mem_agent_rf_source_ready),            //          .ready
+		.in_startofpacket  (gaussian_0_mem_agent_rf_source_startofpacket),    //          .startofpacket
+		.in_endofpacket    (gaussian_0_mem_agent_rf_source_endofpacket),      //          .endofpacket
+		.out_data          (gaussian_0_mem_agent_rsp_fifo_out_data),          //       out.data
+		.out_valid         (gaussian_0_mem_agent_rsp_fifo_out_valid),         //          .valid
+		.out_ready         (gaussian_0_mem_agent_rsp_fifo_out_ready),         //          .ready
+		.out_startofpacket (gaussian_0_mem_agent_rsp_fifo_out_startofpacket), //          .startofpacket
+		.out_endofpacket   (gaussian_0_mem_agent_rsp_fifo_out_endofpacket),   //          .endofpacket
+		.csr_address       (2'b00),                                           // (terminated)
+		.csr_read          (1'b0),                                            // (terminated)
+		.csr_write         (1'b0),                                            // (terminated)
+		.csr_readdata      (),                                                // (terminated)
+		.csr_writedata     (32'b00000000000000000000000000000000),            // (terminated)
+		.almost_full_data  (),                                                // (terminated)
+		.almost_empty_data (),                                                // (terminated)
+		.in_empty          (1'b0),                                            // (terminated)
+		.out_empty         (),                                                // (terminated)
+		.in_error          (1'b0),                                            // (terminated)
+		.out_error         (),                                                // (terminated)
+		.in_channel        (1'b0),                                            // (terminated)
+		.out_channel       ()                                                 // (terminated)
 	);
 
 	altera_avalon_sc_fifo #(
@@ -510,32 +508,32 @@ module soc_system_mm_interconnect_0 (
 		.USE_STORE_FORWARD   (0),
 		.USE_ALMOST_FULL_IF  (0),
 		.USE_ALMOST_EMPTY_IF (0)
-	) onchip_memory2_0_s1_agent_rdata_fifo (
-		.clk               (clk_0_clk_clk),                                       //       clk.clk
-		.reset             (onchip_memory2_0_reset1_reset_bridge_in_reset_reset), // clk_reset.reset
-		.in_data           (onchip_memory2_0_s1_agent_rdata_fifo_src_data),       //        in.data
-		.in_valid          (onchip_memory2_0_s1_agent_rdata_fifo_src_valid),      //          .valid
-		.in_ready          (onchip_memory2_0_s1_agent_rdata_fifo_src_ready),      //          .ready
-		.out_data          (onchip_memory2_0_s1_agent_rdata_fifo_out_data),       //       out.data
-		.out_valid         (onchip_memory2_0_s1_agent_rdata_fifo_out_valid),      //          .valid
-		.out_ready         (onchip_memory2_0_s1_agent_rdata_fifo_out_ready),      //          .ready
-		.csr_address       (2'b00),                                               // (terminated)
-		.csr_read          (1'b0),                                                // (terminated)
-		.csr_write         (1'b0),                                                // (terminated)
-		.csr_readdata      (),                                                    // (terminated)
-		.csr_writedata     (32'b00000000000000000000000000000000),                // (terminated)
-		.almost_full_data  (),                                                    // (terminated)
-		.almost_empty_data (),                                                    // (terminated)
-		.in_startofpacket  (1'b0),                                                // (terminated)
-		.in_endofpacket    (1'b0),                                                // (terminated)
-		.out_startofpacket (),                                                    // (terminated)
-		.out_endofpacket   (),                                                    // (terminated)
-		.in_empty          (1'b0),                                                // (terminated)
-		.out_empty         (),                                                    // (terminated)
-		.in_error          (1'b0),                                                // (terminated)
-		.out_error         (),                                                    // (terminated)
-		.in_channel        (1'b0),                                                // (terminated)
-		.out_channel       ()                                                     // (terminated)
+	) gaussian_0_mem_agent_rdata_fifo (
+		.clk               (clk_0_clk_clk),                                //       clk.clk
+		.reset             (gaussian_0_reset_reset_bridge_in_reset_reset), // clk_reset.reset
+		.in_data           (gaussian_0_mem_agent_rdata_fifo_src_data),     //        in.data
+		.in_valid          (gaussian_0_mem_agent_rdata_fifo_src_valid),    //          .valid
+		.in_ready          (gaussian_0_mem_agent_rdata_fifo_src_ready),    //          .ready
+		.out_data          (gaussian_0_mem_agent_rdata_fifo_out_data),     //       out.data
+		.out_valid         (gaussian_0_mem_agent_rdata_fifo_out_valid),    //          .valid
+		.out_ready         (gaussian_0_mem_agent_rdata_fifo_out_ready),    //          .ready
+		.csr_address       (2'b00),                                        // (terminated)
+		.csr_read          (1'b0),                                         // (terminated)
+		.csr_write         (1'b0),                                         // (terminated)
+		.csr_readdata      (),                                             // (terminated)
+		.csr_writedata     (32'b00000000000000000000000000000000),         // (terminated)
+		.almost_full_data  (),                                             // (terminated)
+		.almost_empty_data (),                                             // (terminated)
+		.in_startofpacket  (1'b0),                                         // (terminated)
+		.in_endofpacket    (1'b0),                                         // (terminated)
+		.out_startofpacket (),                                             // (terminated)
+		.out_endofpacket   (),                                             // (terminated)
+		.in_empty          (1'b0),                                         // (terminated)
+		.out_empty         (),                                             // (terminated)
+		.in_error          (1'b0),                                         // (terminated)
+		.out_error         (),                                             // (terminated)
+		.in_channel        (1'b0),                                         // (terminated)
+		.out_channel       ()                                              // (terminated)
 	);
 
 	soc_system_mm_interconnect_0_router router (
@@ -571,19 +569,19 @@ module soc_system_mm_interconnect_0 (
 	);
 
 	soc_system_mm_interconnect_0_router_002 router_002 (
-		.sink_ready         (onchip_memory2_0_s1_agent_rp_ready),                  //      sink.ready
-		.sink_valid         (onchip_memory2_0_s1_agent_rp_valid),                  //          .valid
-		.sink_data          (onchip_memory2_0_s1_agent_rp_data),                   //          .data
-		.sink_startofpacket (onchip_memory2_0_s1_agent_rp_startofpacket),          //          .startofpacket
-		.sink_endofpacket   (onchip_memory2_0_s1_agent_rp_endofpacket),            //          .endofpacket
-		.clk                (clk_0_clk_clk),                                       //       clk.clk
-		.reset              (onchip_memory2_0_reset1_reset_bridge_in_reset_reset), // clk_reset.reset
-		.src_ready          (router_002_src_ready),                                //       src.ready
-		.src_valid          (router_002_src_valid),                                //          .valid
-		.src_data           (router_002_src_data),                                 //          .data
-		.src_channel        (router_002_src_channel),                              //          .channel
-		.src_startofpacket  (router_002_src_startofpacket),                        //          .startofpacket
-		.src_endofpacket    (router_002_src_endofpacket)                           //          .endofpacket
+		.sink_ready         (gaussian_0_mem_agent_rp_ready),                //      sink.ready
+		.sink_valid         (gaussian_0_mem_agent_rp_valid),                //          .valid
+		.sink_data          (gaussian_0_mem_agent_rp_data),                 //          .data
+		.sink_startofpacket (gaussian_0_mem_agent_rp_startofpacket),        //          .startofpacket
+		.sink_endofpacket   (gaussian_0_mem_agent_rp_endofpacket),          //          .endofpacket
+		.clk                (clk_0_clk_clk),                                //       clk.clk
+		.reset              (gaussian_0_reset_reset_bridge_in_reset_reset), // clk_reset.reset
+		.src_ready          (router_002_src_ready),                         //       src.ready
+		.src_valid          (router_002_src_valid),                         //          .valid
+		.src_data           (router_002_src_data),                          //          .data
+		.src_channel        (router_002_src_channel),                       //          .channel
+		.src_startofpacket  (router_002_src_startofpacket),                 //          .startofpacket
+		.src_endofpacket    (router_002_src_endofpacket)                    //          .endofpacket
 	);
 
 	altera_merlin_burst_adapter #(
@@ -619,21 +617,21 @@ module soc_system_mm_interconnect_0 (
 		.BURSTWRAP_CONST_MASK      (0),
 		.BURSTWRAP_CONST_VALUE     (0),
 		.ADAPTER_VERSION           ("13.1")
-	) onchip_memory2_0_s1_burst_adapter (
-		.clk                   (clk_0_clk_clk),                                           //       cr0.clk
-		.reset                 (onchip_memory2_0_reset1_reset_bridge_in_reset_reset),     // cr0_reset.reset
-		.sink0_valid           (onchip_memory2_0_s1_cmd_width_adapter_src_valid),         //     sink0.valid
-		.sink0_data            (onchip_memory2_0_s1_cmd_width_adapter_src_data),          //          .data
-		.sink0_channel         (onchip_memory2_0_s1_cmd_width_adapter_src_channel),       //          .channel
-		.sink0_startofpacket   (onchip_memory2_0_s1_cmd_width_adapter_src_startofpacket), //          .startofpacket
-		.sink0_endofpacket     (onchip_memory2_0_s1_cmd_width_adapter_src_endofpacket),   //          .endofpacket
-		.sink0_ready           (onchip_memory2_0_s1_cmd_width_adapter_src_ready),         //          .ready
-		.source0_valid         (onchip_memory2_0_s1_burst_adapter_source0_valid),         //   source0.valid
-		.source0_data          (onchip_memory2_0_s1_burst_adapter_source0_data),          //          .data
-		.source0_channel       (onchip_memory2_0_s1_burst_adapter_source0_channel),       //          .channel
-		.source0_startofpacket (onchip_memory2_0_s1_burst_adapter_source0_startofpacket), //          .startofpacket
-		.source0_endofpacket   (onchip_memory2_0_s1_burst_adapter_source0_endofpacket),   //          .endofpacket
-		.source0_ready         (onchip_memory2_0_s1_burst_adapter_source0_ready)          //          .ready
+	) gaussian_0_mem_burst_adapter (
+		.clk                   (clk_0_clk_clk),                                      //       cr0.clk
+		.reset                 (gaussian_0_reset_reset_bridge_in_reset_reset),       // cr0_reset.reset
+		.sink0_valid           (gaussian_0_mem_cmd_width_adapter_src_valid),         //     sink0.valid
+		.sink0_data            (gaussian_0_mem_cmd_width_adapter_src_data),          //          .data
+		.sink0_channel         (gaussian_0_mem_cmd_width_adapter_src_channel),       //          .channel
+		.sink0_startofpacket   (gaussian_0_mem_cmd_width_adapter_src_startofpacket), //          .startofpacket
+		.sink0_endofpacket     (gaussian_0_mem_cmd_width_adapter_src_endofpacket),   //          .endofpacket
+		.sink0_ready           (gaussian_0_mem_cmd_width_adapter_src_ready),         //          .ready
+		.source0_valid         (gaussian_0_mem_burst_adapter_source0_valid),         //   source0.valid
+		.source0_data          (gaussian_0_mem_burst_adapter_source0_data),          //          .data
+		.source0_channel       (gaussian_0_mem_burst_adapter_source0_channel),       //          .channel
+		.source0_startofpacket (gaussian_0_mem_burst_adapter_source0_startofpacket), //          .startofpacket
+		.source0_endofpacket   (gaussian_0_mem_burst_adapter_source0_endofpacket),   //          .endofpacket
+		.source0_ready         (gaussian_0_mem_burst_adapter_source0_ready)          //          .ready
 	);
 
 	soc_system_mm_interconnect_0_cmd_demux cmd_demux (
@@ -671,49 +669,49 @@ module soc_system_mm_interconnect_0 (
 	);
 
 	soc_system_mm_interconnect_0_cmd_mux cmd_mux (
-		.clk                 (clk_0_clk_clk),                                       //       clk.clk
-		.reset               (onchip_memory2_0_reset1_reset_bridge_in_reset_reset), // clk_reset.reset
-		.src_ready           (cmd_mux_src_ready),                                   //       src.ready
-		.src_valid           (cmd_mux_src_valid),                                   //          .valid
-		.src_data            (cmd_mux_src_data),                                    //          .data
-		.src_channel         (cmd_mux_src_channel),                                 //          .channel
-		.src_startofpacket   (cmd_mux_src_startofpacket),                           //          .startofpacket
-		.src_endofpacket     (cmd_mux_src_endofpacket),                             //          .endofpacket
-		.sink0_ready         (cmd_demux_src0_ready),                                //     sink0.ready
-		.sink0_valid         (cmd_demux_src0_valid),                                //          .valid
-		.sink0_channel       (cmd_demux_src0_channel),                              //          .channel
-		.sink0_data          (cmd_demux_src0_data),                                 //          .data
-		.sink0_startofpacket (cmd_demux_src0_startofpacket),                        //          .startofpacket
-		.sink0_endofpacket   (cmd_demux_src0_endofpacket),                          //          .endofpacket
-		.sink1_ready         (cmd_demux_001_src0_ready),                            //     sink1.ready
-		.sink1_valid         (cmd_demux_001_src0_valid),                            //          .valid
-		.sink1_channel       (cmd_demux_001_src0_channel),                          //          .channel
-		.sink1_data          (cmd_demux_001_src0_data),                             //          .data
-		.sink1_startofpacket (cmd_demux_001_src0_startofpacket),                    //          .startofpacket
-		.sink1_endofpacket   (cmd_demux_001_src0_endofpacket)                       //          .endofpacket
+		.clk                 (clk_0_clk_clk),                                //       clk.clk
+		.reset               (gaussian_0_reset_reset_bridge_in_reset_reset), // clk_reset.reset
+		.src_ready           (cmd_mux_src_ready),                            //       src.ready
+		.src_valid           (cmd_mux_src_valid),                            //          .valid
+		.src_data            (cmd_mux_src_data),                             //          .data
+		.src_channel         (cmd_mux_src_channel),                          //          .channel
+		.src_startofpacket   (cmd_mux_src_startofpacket),                    //          .startofpacket
+		.src_endofpacket     (cmd_mux_src_endofpacket),                      //          .endofpacket
+		.sink0_ready         (cmd_demux_src0_ready),                         //     sink0.ready
+		.sink0_valid         (cmd_demux_src0_valid),                         //          .valid
+		.sink0_channel       (cmd_demux_src0_channel),                       //          .channel
+		.sink0_data          (cmd_demux_src0_data),                          //          .data
+		.sink0_startofpacket (cmd_demux_src0_startofpacket),                 //          .startofpacket
+		.sink0_endofpacket   (cmd_demux_src0_endofpacket),                   //          .endofpacket
+		.sink1_ready         (cmd_demux_001_src0_ready),                     //     sink1.ready
+		.sink1_valid         (cmd_demux_001_src0_valid),                     //          .valid
+		.sink1_channel       (cmd_demux_001_src0_channel),                   //          .channel
+		.sink1_data          (cmd_demux_001_src0_data),                      //          .data
+		.sink1_startofpacket (cmd_demux_001_src0_startofpacket),             //          .startofpacket
+		.sink1_endofpacket   (cmd_demux_001_src0_endofpacket)                //          .endofpacket
 	);
 
 	soc_system_mm_interconnect_0_rsp_demux rsp_demux (
-		.clk                (clk_0_clk_clk),                                           //       clk.clk
-		.reset              (onchip_memory2_0_reset1_reset_bridge_in_reset_reset),     // clk_reset.reset
-		.sink_ready         (onchip_memory2_0_s1_rsp_width_adapter_src_ready),         //      sink.ready
-		.sink_channel       (onchip_memory2_0_s1_rsp_width_adapter_src_channel),       //          .channel
-		.sink_data          (onchip_memory2_0_s1_rsp_width_adapter_src_data),          //          .data
-		.sink_startofpacket (onchip_memory2_0_s1_rsp_width_adapter_src_startofpacket), //          .startofpacket
-		.sink_endofpacket   (onchip_memory2_0_s1_rsp_width_adapter_src_endofpacket),   //          .endofpacket
-		.sink_valid         (onchip_memory2_0_s1_rsp_width_adapter_src_valid),         //          .valid
-		.src0_ready         (rsp_demux_src0_ready),                                    //      src0.ready
-		.src0_valid         (rsp_demux_src0_valid),                                    //          .valid
-		.src0_data          (rsp_demux_src0_data),                                     //          .data
-		.src0_channel       (rsp_demux_src0_channel),                                  //          .channel
-		.src0_startofpacket (rsp_demux_src0_startofpacket),                            //          .startofpacket
-		.src0_endofpacket   (rsp_demux_src0_endofpacket),                              //          .endofpacket
-		.src1_ready         (rsp_demux_src1_ready),                                    //      src1.ready
-		.src1_valid         (rsp_demux_src1_valid),                                    //          .valid
-		.src1_data          (rsp_demux_src1_data),                                     //          .data
-		.src1_channel       (rsp_demux_src1_channel),                                  //          .channel
-		.src1_startofpacket (rsp_demux_src1_startofpacket),                            //          .startofpacket
-		.src1_endofpacket   (rsp_demux_src1_endofpacket)                               //          .endofpacket
+		.clk                (clk_0_clk_clk),                                      //       clk.clk
+		.reset              (gaussian_0_reset_reset_bridge_in_reset_reset),       // clk_reset.reset
+		.sink_ready         (gaussian_0_mem_rsp_width_adapter_src_ready),         //      sink.ready
+		.sink_channel       (gaussian_0_mem_rsp_width_adapter_src_channel),       //          .channel
+		.sink_data          (gaussian_0_mem_rsp_width_adapter_src_data),          //          .data
+		.sink_startofpacket (gaussian_0_mem_rsp_width_adapter_src_startofpacket), //          .startofpacket
+		.sink_endofpacket   (gaussian_0_mem_rsp_width_adapter_src_endofpacket),   //          .endofpacket
+		.sink_valid         (gaussian_0_mem_rsp_width_adapter_src_valid),         //          .valid
+		.src0_ready         (rsp_demux_src0_ready),                               //      src0.ready
+		.src0_valid         (rsp_demux_src0_valid),                               //          .valid
+		.src0_data          (rsp_demux_src0_data),                                //          .data
+		.src0_channel       (rsp_demux_src0_channel),                             //          .channel
+		.src0_startofpacket (rsp_demux_src0_startofpacket),                       //          .startofpacket
+		.src0_endofpacket   (rsp_demux_src0_endofpacket),                         //          .endofpacket
+		.src1_ready         (rsp_demux_src1_ready),                               //      src1.ready
+		.src1_valid         (rsp_demux_src1_valid),                               //          .valid
+		.src1_data          (rsp_demux_src1_data),                                //          .data
+		.src1_channel       (rsp_demux_src1_channel),                             //          .channel
+		.src1_startofpacket (rsp_demux_src1_startofpacket),                       //          .startofpacket
+		.src1_endofpacket   (rsp_demux_src1_endofpacket)                          //          .endofpacket
 	);
 
 	soc_system_mm_interconnect_0_rsp_mux rsp_mux (
@@ -798,22 +796,22 @@ module soc_system_mm_interconnect_0 (
 		.CONSTANT_BURST_SIZE           (0),
 		.PACKING                       (1),
 		.ENABLE_ADDRESS_ALIGNMENT      (1)
-	) onchip_memory2_0_s1_rsp_width_adapter (
-		.clk                  (clk_0_clk_clk),                                           //       clk.clk
-		.reset                (onchip_memory2_0_reset1_reset_bridge_in_reset_reset),     // clk_reset.reset
-		.in_valid             (router_002_src_valid),                                    //      sink.valid
-		.in_channel           (router_002_src_channel),                                  //          .channel
-		.in_startofpacket     (router_002_src_startofpacket),                            //          .startofpacket
-		.in_endofpacket       (router_002_src_endofpacket),                              //          .endofpacket
-		.in_ready             (router_002_src_ready),                                    //          .ready
-		.in_data              (router_002_src_data),                                     //          .data
-		.out_endofpacket      (onchip_memory2_0_s1_rsp_width_adapter_src_endofpacket),   //       src.endofpacket
-		.out_data             (onchip_memory2_0_s1_rsp_width_adapter_src_data),          //          .data
-		.out_channel          (onchip_memory2_0_s1_rsp_width_adapter_src_channel),       //          .channel
-		.out_valid            (onchip_memory2_0_s1_rsp_width_adapter_src_valid),         //          .valid
-		.out_ready            (onchip_memory2_0_s1_rsp_width_adapter_src_ready),         //          .ready
-		.out_startofpacket    (onchip_memory2_0_s1_rsp_width_adapter_src_startofpacket), //          .startofpacket
-		.in_command_size_data (3'b000)                                                   // (terminated)
+	) gaussian_0_mem_rsp_width_adapter (
+		.clk                  (clk_0_clk_clk),                                      //       clk.clk
+		.reset                (gaussian_0_reset_reset_bridge_in_reset_reset),       // clk_reset.reset
+		.in_valid             (router_002_src_valid),                               //      sink.valid
+		.in_channel           (router_002_src_channel),                             //          .channel
+		.in_startofpacket     (router_002_src_startofpacket),                       //          .startofpacket
+		.in_endofpacket       (router_002_src_endofpacket),                         //          .endofpacket
+		.in_ready             (router_002_src_ready),                               //          .ready
+		.in_data              (router_002_src_data),                                //          .data
+		.out_endofpacket      (gaussian_0_mem_rsp_width_adapter_src_endofpacket),   //       src.endofpacket
+		.out_data             (gaussian_0_mem_rsp_width_adapter_src_data),          //          .data
+		.out_channel          (gaussian_0_mem_rsp_width_adapter_src_channel),       //          .channel
+		.out_valid            (gaussian_0_mem_rsp_width_adapter_src_valid),         //          .valid
+		.out_ready            (gaussian_0_mem_rsp_width_adapter_src_ready),         //          .ready
+		.out_startofpacket    (gaussian_0_mem_rsp_width_adapter_src_startofpacket), //          .startofpacket
+		.in_command_size_data (3'b000)                                              // (terminated)
 	);
 
 	altera_merlin_width_adapter #(
@@ -864,22 +862,22 @@ module soc_system_mm_interconnect_0 (
 		.CONSTANT_BURST_SIZE           (0),
 		.PACKING                       (0),
 		.ENABLE_ADDRESS_ALIGNMENT      (1)
-	) onchip_memory2_0_s1_cmd_width_adapter (
-		.clk                  (clk_0_clk_clk),                                           //       clk.clk
-		.reset                (onchip_memory2_0_reset1_reset_bridge_in_reset_reset),     // clk_reset.reset
-		.in_valid             (cmd_mux_src_valid),                                       //      sink.valid
-		.in_channel           (cmd_mux_src_channel),                                     //          .channel
-		.in_startofpacket     (cmd_mux_src_startofpacket),                               //          .startofpacket
-		.in_endofpacket       (cmd_mux_src_endofpacket),                                 //          .endofpacket
-		.in_ready             (cmd_mux_src_ready),                                       //          .ready
-		.in_data              (cmd_mux_src_data),                                        //          .data
-		.out_endofpacket      (onchip_memory2_0_s1_cmd_width_adapter_src_endofpacket),   //       src.endofpacket
-		.out_data             (onchip_memory2_0_s1_cmd_width_adapter_src_data),          //          .data
-		.out_channel          (onchip_memory2_0_s1_cmd_width_adapter_src_channel),       //          .channel
-		.out_valid            (onchip_memory2_0_s1_cmd_width_adapter_src_valid),         //          .valid
-		.out_ready            (onchip_memory2_0_s1_cmd_width_adapter_src_ready),         //          .ready
-		.out_startofpacket    (onchip_memory2_0_s1_cmd_width_adapter_src_startofpacket), //          .startofpacket
-		.in_command_size_data (3'b000)                                                   // (terminated)
+	) gaussian_0_mem_cmd_width_adapter (
+		.clk                  (clk_0_clk_clk),                                      //       clk.clk
+		.reset                (gaussian_0_reset_reset_bridge_in_reset_reset),       // clk_reset.reset
+		.in_valid             (cmd_mux_src_valid),                                  //      sink.valid
+		.in_channel           (cmd_mux_src_channel),                                //          .channel
+		.in_startofpacket     (cmd_mux_src_startofpacket),                          //          .startofpacket
+		.in_endofpacket       (cmd_mux_src_endofpacket),                            //          .endofpacket
+		.in_ready             (cmd_mux_src_ready),                                  //          .ready
+		.in_data              (cmd_mux_src_data),                                   //          .data
+		.out_endofpacket      (gaussian_0_mem_cmd_width_adapter_src_endofpacket),   //       src.endofpacket
+		.out_data             (gaussian_0_mem_cmd_width_adapter_src_data),          //          .data
+		.out_channel          (gaussian_0_mem_cmd_width_adapter_src_channel),       //          .channel
+		.out_valid            (gaussian_0_mem_cmd_width_adapter_src_valid),         //          .valid
+		.out_ready            (gaussian_0_mem_cmd_width_adapter_src_ready),         //          .ready
+		.out_startofpacket    (gaussian_0_mem_cmd_width_adapter_src_startofpacket), //          .startofpacket
+		.in_command_size_data (3'b000)                                              // (terminated)
 	);
 
 	soc_system_mm_interconnect_0_avalon_st_adapter #(
@@ -900,15 +898,15 @@ module soc_system_mm_interconnect_0 (
 		.outUseReady     (1),
 		.outReadyLatency (0)
 	) avalon_st_adapter (
-		.in_clk_0_clk   (clk_0_clk_clk),                                       // in_clk_0.clk
-		.in_rst_0_reset (onchip_memory2_0_reset1_reset_bridge_in_reset_reset), // in_rst_0.reset
-		.in_0_data      (onchip_memory2_0_s1_agent_rdata_fifo_out_data),       //     in_0.data
-		.in_0_valid     (onchip_memory2_0_s1_agent_rdata_fifo_out_valid),      //         .valid
-		.in_0_ready     (onchip_memory2_0_s1_agent_rdata_fifo_out_ready),      //         .ready
-		.out_0_data     (avalon_st_adapter_out_0_data),                        //    out_0.data
-		.out_0_valid    (avalon_st_adapter_out_0_valid),                       //         .valid
-		.out_0_ready    (avalon_st_adapter_out_0_ready),                       //         .ready
-		.out_0_error    (avalon_st_adapter_out_0_error)                        //         .error
+		.in_clk_0_clk   (clk_0_clk_clk),                                // in_clk_0.clk
+		.in_rst_0_reset (gaussian_0_reset_reset_bridge_in_reset_reset), // in_rst_0.reset
+		.in_0_data      (gaussian_0_mem_agent_rdata_fifo_out_data),     //     in_0.data
+		.in_0_valid     (gaussian_0_mem_agent_rdata_fifo_out_valid),    //         .valid
+		.in_0_ready     (gaussian_0_mem_agent_rdata_fifo_out_ready),    //         .ready
+		.out_0_data     (avalon_st_adapter_out_0_data),                 //    out_0.data
+		.out_0_valid    (avalon_st_adapter_out_0_valid),                //         .valid
+		.out_0_ready    (avalon_st_adapter_out_0_ready),                //         .ready
+		.out_0_error    (avalon_st_adapter_out_0_error)                 //         .error
 	);
 
 endmodule

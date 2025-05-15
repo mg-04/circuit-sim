@@ -19,6 +19,7 @@ int main(int argc, char **argv) {
 	float value;
 	int idx;
 	int read_bool;
+	char* stopstring;
 
 	fd = open("/dev/mem", O_RDWR | O_SYNC);
 	if (fd == -1) {

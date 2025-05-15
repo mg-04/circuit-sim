@@ -1,0 +1,43 @@
+`timescale 1ns/ 1ns
+
+module gaussian_elim_tb
+	#(parameter 
+	  MAT_SIZE = 15'd128,
+	  MAT_N = 4,
+  	 );
+	logic CLOCK_50;
+
+	logic start_in;
+	logic reset
+	logic [7:0] n;
+	logic done;
+	logic success;
+	logic singular;
+
+	always #10 CLOCK_50 = ~CLOCK_50;
+
+	gaussian_elim test(
+		.clock(CLOCK_50),
+		.reset(reset),
+		.n(n),
+		.done(done),
+		.success(success),
+		.singular(singular));
+
+	initial begin
+		CLOCK_50 = 1'b0;
+		reset = 1'b1;
+		#100;
+		reset = 1'b0;
+		n = 8'd4;
+		#1;
+		start_in = 1'b1;
+		#5000;
+		if(done == 1'b1) begin
+			$display("Done in 5000ns");
+		end
+		else begin
+			$display("Not done in 5000ns");
+		end
+	end
+

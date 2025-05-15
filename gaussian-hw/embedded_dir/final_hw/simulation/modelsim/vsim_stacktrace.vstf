@@ -1,0 +1,143 @@
+# Current time Sun May 11 20:27:16 2025
+# ModelSim DE Stack Trace
+# Program = vsim
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# Signature = 06f4056bea04e65046d01ac078f4990a
+# 0    0xf7d23fd7: 'strcmp + 0x00000007' in '/lib/libc.so.6'
+# 1    0x093d98b2: '<unknown (@0x93d98b2)>'
+# 2    0x08e5699d: '<unknown (@0x8e5699d)>'
+# 3    0x0881baca: '<unknown (@0x881baca)>'
+# 4    0x086b3180: '<unknown (@0x86b3180)>'
+# 5    0x093d79f5: '<unknown (@0x93d79f5)>'
+# 6    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 7    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 8    0x086bafb3: '<unknown (@0x86bafb3)>'
+# 9    0x086bd5ca: '<unknown (@0x86bd5ca)>'
+# 10   0x08bed09d: '<unknown (@0x8bed09d)>'
+# 11   0x08be6ce7: '<unknown (@0x8be6ce7)>'
+# 12   0x094e432b: '<unknown (@0x94e432b)>'
+# 13   0x094e391a: '<unknown (@0x94e391a)>'
+# 14   0x094e8ea3: '<unknown (@0x94e8ea3)>'
+# 15   0x094e8fba: '<unknown (@0x94e8fba)>'
+# 16   0x094ea661: '<unknown (@0x94ea661)>'
+# 17   0x094ea9d6: '<unknown (@0x94ea9d6)>'
+# 18   0x08e87d77: '<unknown (@0x8e87d77)>'
+# 19   0x095926d7: '<unknown (@0x95926d7)>'
+# 20   0x095ec9ac: '<unknown (@0x95ec9ac)>'
+# 21   0x095ef818: '<unknown (@0x95ef818)>'
+# 22   0x095abbd8: '<unknown (@0x95abbd8)>'
+# 23   0x095abee5: '<unknown (@0x95abee5)>'
+# 24   0x093451d5: '<unknown (@0x93451d5)>'
+# 25   0x088af497: '<unknown (@0x88af497)>'
+# 26   0x08730392: '<unknown (@0x8730392)>'
+# End of Stack Trace
+
+
+# Current time Sun May 11 20:30:15 2025
+# ModelSim DE Stack Trace
+# Program = vsim
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# Signature = 06f4056bea04e65046d01ac078f4990a
+# 0    0x0881bac2: '<unknown (@0x881bac2)>'
+# 1    0x086b3180: '<unknown (@0x86b3180)>'
+# 2    0x093d79f5: '<unknown (@0x93d79f5)>'
+# 3    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 4    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 5    0x086bafb3: '<unknown (@0x86bafb3)>'
+# 6    0x086bd5ca: '<unknown (@0x86bd5ca)>'
+# 7    0x08bed09d: '<unknown (@0x8bed09d)>'
+# 8    0x08be6ce7: '<unknown (@0x8be6ce7)>'
+# 9    0x094e432b: '<unknown (@0x94e432b)>'
+# 10   0x094e391a: '<unknown (@0x94e391a)>'
+# 11   0x094e8ea3: '<unknown (@0x94e8ea3)>'
+# 12   0x094e8fba: '<unknown (@0x94e8fba)>'
+# 13   0x094ea661: '<unknown (@0x94ea661)>'
+# 14   0x094ea9d6: '<unknown (@0x94ea9d6)>'
+# 15   0x08e87d77: '<unknown (@0x8e87d77)>'
+# 16   0x095926d7: '<unknown (@0x95926d7)>'
+# 17   0x095ec9ac: '<unknown (@0x95ec9ac)>'
+# 18   0x095ef818: '<unknown (@0x95ef818)>'
+# 19   0x095abbd8: '<unknown (@0x95abbd8)>'
+# 20   0x095abee5: '<unknown (@0x95abee5)>'
+# 21   0x093451d5: '<unknown (@0x93451d5)>'
+# 22   0x088af497: '<unknown (@0x88af497)>'
+# 23   0x08730392: '<unknown (@0x8730392)>'
+# End of Stack Trace
+
+
+# Current time Sun May 11 20:33:42 2025
+# ModelSim DE Stack Trace
+# Program = vsim
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# Signature = 06f4056bea04e65046d01ac078f4990a
+# 0    0x0881bac2: '<unknown (@0x881bac2)>'
+# 1    0x086b3180: '<unknown (@0x86b3180)>'
+# 2    0x093d79f5: '<unknown (@0x93d79f5)>'
+# 3    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 4    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 5    0x086bafb3: '<unknown (@0x86bafb3)>'
+# 6    0x086bd5ca: '<unknown (@0x86bd5ca)>'
+# 7    0x08bed09d: '<unknown (@0x8bed09d)>'
+# 8    0x08be6ce7: '<unknown (@0x8be6ce7)>'
+# 9    0x094e432b: '<unknown (@0x94e432b)>'
+# 10   0x094e391a: '<unknown (@0x94e391a)>'
+# 11   0x094e8ea3: '<unknown (@0x94e8ea3)>'
+# 12   0x094e8fba: '<unknown (@0x94e8fba)>'
+# 13   0x094ea661: '<unknown (@0x94ea661)>'
+# 14   0x094ea9d6: '<unknown (@0x94ea9d6)>'
+# 15   0x08e87d77: '<unknown (@0x8e87d77)>'
+# 16   0x095926d7: '<unknown (@0x95926d7)>'
+# 17   0x095ec9ac: '<unknown (@0x95ec9ac)>'
+# 18   0x095ef818: '<unknown (@0x95ef818)>'
+# 19   0x095abbd8: '<unknown (@0x95abbd8)>'
+# 20   0x095abee5: '<unknown (@0x95abee5)>'
+# 21   0x093451d5: '<unknown (@0x93451d5)>'
+# 22   0x088af497: '<unknown (@0x88af497)>'
+# 23   0x08730392: '<unknown (@0x8730392)>'
+# End of Stack Trace
+
+
+# Current time Sun May 11 20:36:58 2025
+# ModelSim DE Stack Trace
+# Program = vsim
+# Id = "2024.2"
+# Version = "2024.05"
+# Date = "May 20 2024"
+# Platform = "linuxpe"
+# Signature = 06f4056bea04e65046d01ac078f4990a
+# 0    0x0881bac2: '<unknown (@0x881bac2)>'
+# 1    0x086b3180: '<unknown (@0x86b3180)>'
+# 2    0x093d79f5: '<unknown (@0x93d79f5)>'
+# 3    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 4    0x093d79eb: '<unknown (@0x93d79eb)>'
+# 5    0x086bafb3: '<unknown (@0x86bafb3)>'
+# 6    0x086bd5ca: '<unknown (@0x86bd5ca)>'
+# 7    0x08bed09d: '<unknown (@0x8bed09d)>'
+# 8    0x08be6ce7: '<unknown (@0x8be6ce7)>'
+# 9    0x094e432b: '<unknown (@0x94e432b)>'
+# 10   0x094e391a: '<unknown (@0x94e391a)>'
+# 11   0x094e8ea3: '<unknown (@0x94e8ea3)>'
+# 12   0x094e8fba: '<unknown (@0x94e8fba)>'
+# 13   0x094ea661: '<unknown (@0x94ea661)>'
+# 14   0x094ea9d6: '<unknown (@0x94ea9d6)>'
+# 15   0x08e87d77: '<unknown (@0x8e87d77)>'
+# 16   0x095926d7: '<unknown (@0x95926d7)>'
+# 17   0x095ec9ac: '<unknown (@0x95ec9ac)>'
+# 18   0x095ef818: '<unknown (@0x95ef818)>'
+# 19   0x095abbd8: '<unknown (@0x95abbd8)>'
+# 20   0x095abee5: '<unknown (@0x95abee5)>'
+# 21   0x093451d5: '<unknown (@0x93451d5)>'
+# 22   0x088af497: '<unknown (@0x88af497)>'
+# 23   0x08730392: '<unknown (@0x8730392)>'
+# End of Stack Trace
+
+

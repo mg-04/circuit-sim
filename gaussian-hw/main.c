@@ -16,6 +16,7 @@ void ref_swap(int n, int k, int p, float M[][MAT_SIZE], float I[MAT_SIZE]);
 void ref_inner(int k, float G[][MAT_SIZE], float I[MAT_SIZE], int n) ;
 void ref_backsub(float G[][MAT_SIZE], float I[MAT_SIZE], float v_ref[MAT_SIZE], int n);
 void random_mat_gen(int n);
+void fixed_mat_gen();
 
 // Loop Gaussian.c
 int main(void) {
@@ -24,7 +25,7 @@ int main(void) {
     // allocate memory and fill it with random floats
     srand((unsigned)time(NULL));
     memory = malloc(MAT_SIZE * (MAT_SIZE+2) * sizeof(float));
-    random_mat_gen(n);
+    fixed_mat_gen(n);
     // copy G to our local solver for validation
     float G[MAT_SIZE][MAT_SIZE];
     float I[MAT_SIZE];
@@ -75,6 +76,22 @@ int main(void) {
             all_ok = 0;
         }
     }
+    printf("\nCase's printlines \n");
+
+    for (int i = 0; i < n; i++) {
+        printf("%.3f \n", read_float(get_v(i)));
+    }
+    //print_matrix_mem(n);
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            printf("%8.4g ", (fabsf(G[i][j]) < 0.0001 ? 0 : G[i][j]));
+        printf(" | %8.4g", v_ref[i]);
+        printf(" | %8.4g\n", I[i]);
+    }
+    printf("\n");
+
+
     if (all_ok) {
         printf("\nPassed on random matrix test.\n");
         return EXIT_SUCCESS;
@@ -147,5 +164,43 @@ void random_mat_gen(int n) {
         memcpy(memory + I_base_bytes + i * sizeof(float), &r, sizeof(float));
     }
     print_matrix_mem(n);
+}
+
+void fixed_mat_gen() {
+    int n = 4;
+            /* 4×4 test matrix */
+        static const float A[4][4] = {
+            { -12.54f,  56.58f,   1.138f,  -70.59f },
+            { -10.31f,  45.32f, -43.700f,   60.69f },
+            {  82.89f, -58.82f,  16.250f,   61.34f },
+            {  23.99f, -19.60f,  37.840f,   22.39f }
+        };
+        /* RHS vector */
+        static const float I[4] = {
+            -72.77f,
+             80.96f,
+             13.96f,
+            -95.36f
+        };
+
+        /* copy A into your row-major memory */
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                size_t idx = (size_t)i * n + j;
+                memcpy(memory + idx * sizeof(float),
+                       &A[i][j],
+                       sizeof(float));
+            }
+        }
+        /* copy I into the RHS */
+        size_t I_base = (size_t)MAT_SIZE * MAT_SIZE * sizeof(float);
+        for (int i = 0; i < 4; i++) {
+            memcpy(memory + I_base + i * sizeof(float),
+                   &I[i],
+                   sizeof(float));
+        }
+
+        print_matrix_mem(n);
+        return;
 }
 
