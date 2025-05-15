@@ -1,1 +1,0 @@
-Warning (10268): Verilog HDL information at gaussian_elim_compat_tb.sv(197): always construct contains both blocking and non-blocking assignments File: /homes/user/stud/spring25/jt3577/circuit-sim/gaussian-hw/embedded_dir/final_hw/gaussian_elim_compat_tb.sv Line: 197

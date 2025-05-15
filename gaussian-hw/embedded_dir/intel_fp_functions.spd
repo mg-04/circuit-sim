@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<simPackage>
- <file path="intel_fp_functions_sim/intel_fp_functions.vo" type="VERILOG" />
- <topLevel name="intel_fp_functions" />
- <deviceFamily name="cyclonev" />
-</simPackage>
